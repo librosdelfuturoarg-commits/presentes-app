@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-mvp.7 — contenido 0.1.0-rc1 — 2026-12-11
+- Contenido candidato (ChatGPT): 30 preguntas (10 por nivel) y 10 reflexiones, importado con `--reemplazar-provisorio` (IDs PAR-000001… y PAR-C-000001…). Pendiente revisión editorial (Gemini).
+- Cierre: tamaño de la reflexión adaptado al largo y al ancho; botones en una línea en pantallas de 320 px.
+
 ## 0.1.0-mvp.6 — 2026-12-11
 - E2E en tres motores: Android Chrome (Pixel 7), iPhone Safari (WebKit, iPhone 14) y Firefox: 57 pruebas (19 × 3), todas OK. CI corre los tres.
 - Prueba «sin almacenamiento» ajustada para Safari (también expone `webkitIndexedDB`).

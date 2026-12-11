@@ -1,37 +1,426 @@
 {
   "deckId": "parejas-soft",
-  "contentVersion": "0.1.0-provisorio",
-  "_nota": "CONTENIDO PROVISORIO para pruebas técnicas. No es la selección definitiva. Reemplazar textos conservando la estructura.",
+  "contentVersion": "0.1.0-rc1",
   "questions": [
-    { "id": "PAR-000001", "deckId": "parejas-soft", "levelId": "descubrir", "text": "¿Qué cosa de tu infancia todavía te hace sonreír cuando la recordás?", "tags": ["infancia"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000002", "deckId": "parejas-soft", "levelId": "descubrir", "text": "Si mañana tuviéramos el día libre y sin planes, ¿cómo te gustaría que lo pasemos?", "tags": ["planes"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000003", "deckId": "parejas-soft", "levelId": "descubrir", "text": "¿Qué canción te transporta a un momento puntual de tu vida?", "tags": ["música"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000004", "deckId": "parejas-soft", "levelId": "descubrir", "text": "¿Cuál es la comida que te devuelve a tu casa de cuando eras chico o chica?", "tags": ["comida", "infancia"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000005", "deckId": "parejas-soft", "levelId": "descubrir", "text": "¿Qué te gustaría aprender este año si el tiempo no fuera un problema?", "tags": ["deseos"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000006", "deckId": "parejas-soft", "levelId": "descubrir", "text": "¿Cuál fue el último lugar donde sentiste que el tiempo se frenaba?", "tags": ["lugares"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000007", "deckId": "parejas-soft", "levelId": "descubrir", "text": "¿Qué costumbre tuya te parece rara pero no pensás cambiar?", "tags": ["humor"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000008", "deckId": "parejas-soft", "levelId": "descubrir", "text": "Si pudieras volver a vivir un día de los últimos meses, ¿cuál elegirías?", "tags": ["recuerdos"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000009", "deckId": "parejas-soft", "levelId": "descubrir", "text": "¿Qué persona te enseñó algo que usás todos los días sin darte cuenta?", "tags": ["vínculos"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000010", "deckId": "parejas-soft", "levelId": "descubrir", "text": "¿Qué plan simple te hace feliz aunque se repita mil veces?", "tags": ["planes"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000011", "deckId": "parejas-soft", "levelId": "acercarnos", "text": "¿Qué fue lo primero que te llamó la atención de mí?", "tags": ["nosotros"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000012", "deckId": "parejas-soft", "levelId": "acercarnos", "text": "¿En qué momento sentiste que lo nuestro iba en serio?", "tags": ["nosotros"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000013", "deckId": "parejas-soft", "levelId": "acercarnos", "text": "¿Qué gesto mío, aunque sea chiquito, te hace sentir cuidado o cuidada?", "tags": ["cuidado"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000014", "deckId": "parejas-soft", "levelId": "acercarnos", "text": "¿Qué recuerdo nuestro te gustaría que no se nos olvide nunca?", "tags": ["recuerdos", "nosotros"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000015", "deckId": "parejas-soft", "levelId": "acercarnos", "text": "¿Qué cosa nueva te gustaría que probemos juntos este año?", "tags": ["planes", "nosotros"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000016", "deckId": "parejas-soft", "levelId": "acercarnos", "text": "¿Cuándo fue la última vez que te reíste tanto conmigo que te dolió la panza?", "tags": ["humor", "nosotros"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000017", "deckId": "parejas-soft", "levelId": "acercarnos", "text": "¿Qué aprendiste de mí que antes no sabías de vos?", "tags": ["aprendizaje"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000018", "deckId": "parejas-soft", "levelId": "acercarnos", "text": "¿Qué parte de nuestra rutina disfrutás más, aunque no lo digas?", "tags": ["rutina"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000019", "deckId": "parejas-soft", "levelId": "acercarnos", "text": "¿Qué necesitás de mí en los días en que estás cansado o cansada?", "tags": ["cuidado"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000020", "deckId": "parejas-soft", "levelId": "acercarnos", "text": "Si tuvieras que contarle a alguien cómo somos como pareja, ¿qué le dirías?", "tags": ["nosotros"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000021", "deckId": "parejas-soft", "levelId": "profundizar", "text": "¿Qué miedo tuyo te gustaría que yo entienda un poco mejor?", "tags": ["vulnerabilidad"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000022", "deckId": "parejas-soft", "levelId": "profundizar", "text": "¿Qué momento difícil te cambió la forma de querer?", "tags": ["historia"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000023", "deckId": "parejas-soft", "levelId": "profundizar", "text": "¿Qué te gustaría que nunca dejemos de hacer, pase lo que pase?", "tags": ["nosotros", "futuro"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000024", "deckId": "parejas-soft", "levelId": "profundizar", "text": "¿Hay algo que te cueste pedirme? ¿Qué te ayudaría a hacerlo?", "tags": ["comunicación"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000025", "deckId": "parejas-soft", "levelId": "profundizar", "text": "¿Qué versión de vos te gustaría que conozca más?", "tags": ["identidad"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000026", "deckId": "parejas-soft", "levelId": "profundizar", "text": "¿Cómo te imaginás un día cualquiera nuestro dentro de diez años?", "tags": ["futuro"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000027", "deckId": "parejas-soft", "levelId": "profundizar", "text": "¿Qué heredaste de tu familia que querés cuidar, y qué preferís soltar?", "tags": ["familia"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000028", "deckId": "parejas-soft", "levelId": "profundizar", "text": "¿En qué momento te sentiste más acompañado o acompañada por mí?", "tags": ["nosotros"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000029", "deckId": "parejas-soft", "levelId": "profundizar", "text": "¿Qué sueño tuyo todavía no me contaste del todo?", "tags": ["deseos"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 },
-    { "id": "PAR-000030", "deckId": "parejas-soft", "levelId": "profundizar", "text": "¿Qué te gustaría agradecerme que quizás nunca te salió decir?", "tags": ["gratitud"], "type": "pregunta", "status": "activa", "language": "es-AR", "revision": 1 }
+    {
+      "id": "PAR-000001",
+      "deckId": "parejas-soft",
+      "levelId": "descubrir",
+      "text": "¿Qué pequeña travesura de tu infancia todavía te causa gracia?",
+      "tags": [
+        "infancia",
+        "humor"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000002",
+      "deckId": "parejas-soft",
+      "levelId": "descubrir",
+      "text": "¿Qué aroma tiene el poder de teletransportarte a un momento de tu vida?",
+      "tags": [
+        "sentidos",
+        "recuerdos"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000003",
+      "deckId": "parejas-soft",
+      "levelId": "descubrir",
+      "text": "¿Qué habilidad completamente innecesaria te encantaría dominar?",
+      "tags": [
+        "habilidades",
+        "imaginación"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000004",
+      "deckId": "parejas-soft",
+      "levelId": "descubrir",
+      "text": "¿Qué comida de tu infancia te gustaría volver a probar exactamente como la recordás?",
+      "tags": [
+        "infancia",
+        "comida"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000005",
+      "deckId": "parejas-soft",
+      "levelId": "descubrir",
+      "text": "¿Qué objeto cotidiano de tu casa tiene una historia que vale la pena contar?",
+      "tags": [
+        "objetos",
+        "historias"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000006",
+      "deckId": "parejas-soft",
+      "levelId": "descubrir",
+      "text": "¿Qué pequeña costumbre tuya podría resultar inexplicable para alguien que recién te conoce?",
+      "tags": [
+        "costumbres",
+        "humor"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000007",
+      "deckId": "parejas-soft",
+      "levelId": "descubrir",
+      "text": "¿Qué lugar que conociste terminó sorprendiéndote mucho más de lo que esperabas?",
+      "tags": [
+        "viajes",
+        "sorpresas"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000008",
+      "deckId": "parejas-soft",
+      "levelId": "descubrir",
+      "text": "¿Qué canción podría formar parte de la banda sonora de una etapa de tu vida?",
+      "tags": [
+        "música",
+        "recuerdos"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000009",
+      "deckId": "parejas-soft",
+      "levelId": "descubrir",
+      "text": "¿Cómo sería un día perfecto en el que no tuvieras ninguna obligación?",
+      "tags": [
+        "tiempo libre",
+        "bienestar"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000010",
+      "deckId": "parejas-soft",
+      "levelId": "descubrir",
+      "text": "¿Qué invento absurdo haría tu vida cotidiana mucho más divertida?",
+      "tags": [
+        "creatividad",
+        "cotidiano"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000011",
+      "deckId": "parejas-soft",
+      "levelId": "acercarnos",
+      "text": "¿Qué detalle de nuestros primeros encuentros recordás con especial cariño?",
+      "tags": [
+        "comienzos",
+        "recuerdos"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000012",
+      "deckId": "parejas-soft",
+      "levelId": "acercarnos",
+      "text": "¿Qué pequeño gesto mío tiene un efecto en vos que quizás no imagino?",
+      "tags": [
+        "cuidado",
+        "gestos"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000013",
+      "deckId": "parejas-soft",
+      "levelId": "acercarnos",
+      "text": "¿Qué momento cotidiano nuestro te gustaría convertir en una tradición?",
+      "tags": [
+        "cotidiano",
+        "rituales"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000014",
+      "deckId": "parejas-soft",
+      "levelId": "acercarnos",
+      "text": "¿Qué anécdota nuestra contarías para explicar cómo somos cuando estamos juntos?",
+      "tags": [
+        "historias",
+        "identidad"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000015",
+      "deckId": "parejas-soft",
+      "levelId": "acercarnos",
+      "text": "¿Qué descubriste sobre mí que no hubieras imaginado cuando nos conocimos?",
+      "tags": [
+        "descubrimiento",
+        "percepción"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000016",
+      "deckId": "parejas-soft",
+      "levelId": "acercarnos",
+      "text": "¿Qué necesitás de mí en un día de mucho cansancio?",
+      "tags": [
+        "cuidado",
+        "apoyo"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000017",
+      "deckId": "parejas-soft",
+      "levelId": "acercarnos",
+      "text": "¿En qué situación sentiste que funcionamos especialmente bien como equipo?",
+      "tags": [
+        "complicidad",
+        "equipo"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000018",
+      "deckId": "parejas-soft",
+      "levelId": "acercarnos",
+      "text": "¿Qué frase mía escuchaste tantas veces que ya merece su propia remera?",
+      "tags": [
+        "humor",
+        "costumbres"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000019",
+      "deckId": "parejas-soft",
+      "levelId": "acercarnos",
+      "text": "¿Qué plan sencillo te gustaría que hiciéramos con más frecuencia?",
+      "tags": [
+        "planes",
+        "tiempo compartido"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000020",
+      "deckId": "parejas-soft",
+      "levelId": "acercarnos",
+      "text": "¿Qué escena de nuestra historia te gustaría tener grabada para poder volver a verla?",
+      "tags": [
+        "memoria compartida",
+        "historias"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000021",
+      "deckId": "parejas-soft",
+      "levelId": "profundizar",
+      "text": "¿Qué parte de tu forma de ser te llevó mucho tiempo aprender a aceptar?",
+      "tags": [
+        "identidad",
+        "aceptación"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000022",
+      "deckId": "parejas-soft",
+      "levelId": "profundizar",
+      "text": "¿Qué sueño personal te gustaría que yo entendiera mejor?",
+      "tags": [
+        "sueños",
+        "comprensión"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000023",
+      "deckId": "parejas-soft",
+      "levelId": "profundizar",
+      "text": "¿Qué te cuesta poner en palabras cuando necesitás apoyo?",
+      "tags": [
+        "vulnerabilidad",
+        "comunicación"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000024",
+      "deckId": "parejas-soft",
+      "levelId": "profundizar",
+      "text": "¿Qué aspecto de nuestra relación te gustaría que el paso del tiempo nunca cambiara?",
+      "tags": [
+        "futuro",
+        "vínculo"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000025",
+      "deckId": "parejas-soft",
+      "levelId": "profundizar",
+      "text": "¿Qué miedo te gustaría que ocupara menos espacio en tus decisiones?",
+      "tags": [
+        "miedos",
+        "decisiones"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000026",
+      "deckId": "parejas-soft",
+      "levelId": "profundizar",
+      "text": "¿Qué aprendiste sobre el amor que hoy entendés de una manera diferente?",
+      "tags": [
+        "amor",
+        "aprendizaje"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000027",
+      "deckId": "parejas-soft",
+      "levelId": "profundizar",
+      "text": "¿En qué momentos sentís que podés mostrarte tal como sos conmigo?",
+      "tags": [
+        "confianza",
+        "autenticidad"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000028",
+      "deckId": "parejas-soft",
+      "levelId": "profundizar",
+      "text": "¿Qué parte de tu vida sentís que merece más tiempo del que le dedicás actualmente?",
+      "tags": [
+        "prioridades",
+        "deseos"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000029",
+      "deckId": "parejas-soft",
+      "levelId": "profundizar",
+      "text": "¿Qué te gustaría que aprendiéramos a conversar con mayor naturalidad?",
+      "tags": [
+        "comunicación",
+        "crecimiento"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000030",
+      "deckId": "parejas-soft",
+      "levelId": "profundizar",
+      "text": "¿Qué imagen de nuestro futuro te gustaría que algún día se convirtiera en un recuerdo?",
+      "tags": [
+        "futuro",
+        "proyectos"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    }
   ]
 }

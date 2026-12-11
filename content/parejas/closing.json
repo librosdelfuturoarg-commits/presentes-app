@@ -1,17 +1,76 @@
 {
   "deckId": "parejas-soft",
-  "contentVersion": "0.1.0-provisorio",
-  "_nota": "CONTENIDO PROVISORIO para pruebas técnicas. No es la selección definitiva.",
+  "contentVersion": "0.1.0-rc1",
   "closing": [
-    { "id": "PAR-C-000001", "deckId": "parejas-soft", "text": "Lo que se dijo hoy ya es parte de su historia.", "status": "activa", "revision": 1 },
-    { "id": "PAR-C-000002", "deckId": "parejas-soft", "text": "Conocerse no es un lugar al que se llega: es un camino que se elige.", "status": "activa", "revision": 1 },
-    { "id": "PAR-C-000003", "deckId": "parejas-soft", "text": "A veces una pregunta abre una puerta que estaba ahí hace años.", "status": "activa", "revision": 1 },
-    { "id": "PAR-C-000004", "deckId": "parejas-soft", "text": "Escucharse también es una forma de abrazarse.", "status": "activa", "revision": 1 },
-    { "id": "PAR-C-000005", "deckId": "parejas-soft", "text": "Hoy se regalaron tiempo. No es poca cosa.", "status": "activa", "revision": 1 },
-    { "id": "PAR-C-000006", "deckId": "parejas-soft", "text": "Las historias compartidas tienen la costumbre de volverse raíz.", "status": "activa", "revision": 1 },
-    { "id": "PAR-C-000007", "deckId": "parejas-soft", "text": "Quizás alguna respuesta los sorprendió. Esa es la parte linda.", "status": "activa", "revision": 1 },
-    { "id": "PAR-C-000008", "deckId": "parejas-soft", "text": "Estar presentes es elegir mirarse, aunque el día haya sido largo.", "status": "activa", "revision": 1 },
-    { "id": "PAR-C-000009", "deckId": "parejas-soft", "text": "Lo cotidiano también guarda cosas extraordinarias para contar.", "status": "activa", "revision": 1 },
-    { "id": "PAR-C-000010", "deckId": "parejas-soft", "text": "Cada encuentro deja algo. Mañana van a saber un poco más qué.", "status": "activa", "revision": 1 }
+    {
+      "id": "PAR-C-000001",
+      "deckId": "parejas-soft",
+      "text": "Antes de terminar, cuéntense qué respuesta del otro les gustaría recordar de este encuentro.",
+      "status": "activa",
+      "revision": 1
+    },
+    {
+      "id": "PAR-C-000002",
+      "deckId": "parejas-soft",
+      "text": "Elijan algo que descubrieron hoy y que les gustaría seguir conversando en otro momento.",
+      "status": "activa",
+      "revision": 1
+    },
+    {
+      "id": "PAR-C-000003",
+      "deckId": "parejas-soft",
+      "text": "Piensen en alguna de las historias que escucharon hoy que merezca una segunda parte.",
+      "status": "activa",
+      "revision": 1
+    },
+    {
+      "id": "PAR-C-000004",
+      "deckId": "parejas-soft",
+      "text": "Antes de seguir con el día, regálense unos minutos más sin ninguna pregunta que responder.",
+      "status": "activa",
+      "revision": 1
+    },
+    {
+      "id": "PAR-C-000005",
+      "deckId": "parejas-soft",
+      "text": "Compartan qué fue lo que más disfrutaron de este rato juntos.",
+      "status": "activa",
+      "revision": 1
+    },
+    {
+      "id": "PAR-C-000006",
+      "deckId": "parejas-soft",
+      "text": "Elijan un pequeño plan que haya surgido de esta conversación y encuentren un momento para hacerlo.",
+      "status": "activa",
+      "revision": 1
+    },
+    {
+      "id": "PAR-C-000007",
+      "deckId": "parejas-soft",
+      "text": "Cuéntense qué pregunta de hoy les gustaría volver a responder dentro de algunos años.",
+      "status": "activa",
+      "revision": 1
+    },
+    {
+      "id": "PAR-C-000008",
+      "deckId": "parejas-soft",
+      "text": "Compartan algo que les haya sorprendido de sus propias respuestas.",
+      "status": "activa",
+      "revision": 1
+    },
+    {
+      "id": "PAR-C-000009",
+      "deckId": "parejas-soft",
+      "text": "Si alguna conversación quedó a medias, pueden retomarla otro día. No hace falta terminar todas las historias hoy.",
+      "status": "activa",
+      "revision": 1
+    },
+    {
+      "id": "PAR-C-000010",
+      "deckId": "parejas-soft",
+      "text": "Por hoy, dejen las preguntas acá. Quédense un ratito más con la compañía del otro.",
+      "status": "activa",
+      "revision": 1
+    }
   ]
 }

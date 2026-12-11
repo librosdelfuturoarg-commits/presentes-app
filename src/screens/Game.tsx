@@ -324,7 +324,7 @@ function Closing({ session }: { session: SessionState }) {
           <Logo tone="cream" />
         </div>
         <div style={{ position: 'relative' }}>
-          {phrase && <p className="reflection">{phrase.text}</p>}
+          {phrase && <p className={`reflection ${phrase.text.length > 90 ? 'long' : ''}`}>{phrase.text}</p>}
           <p className="tagline">Siempre hay algo más por descubrir.</p>
         </div>
         <button className="btn yellow" style={{ position: 'relative' }} onClick={() => dispatch({ type: 'completeClosing' })}>

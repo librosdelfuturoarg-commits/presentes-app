@@ -221,7 +221,8 @@ button:disabled { cursor: default; }
 /* ---------- Cierre ---------- */
 .closing-bg { background: var(--closing-bg); }
 .closing { color: var(--cream); justify-content: space-between; text-align: center; padding-bottom: 40px; }
-.closing .reflection { font-family: var(--serif); font-size: 34px; line-height: 1.18; position: relative; z-index: 1; }
+.closing .reflection { font-family: var(--serif); font-size: clamp(26px, 8.4vw, 34px); line-height: 1.18; position: relative; z-index: 1; text-wrap: balance; }
+.closing .reflection.long { font-size: clamp(22px, 7vw, 30px); }
 .closing .tagline { font-style: italic; font-family: var(--serif); font-size: 20px; color: var(--yellow); margin-top: 24px; }
 
 /* ---------- Panel / modal ---------- */
@@ -308,3 +309,6 @@ h1[tabindex="-1"]:focus { outline: none; } /* foco programático para lectores d
 .choices { display: grid; gap: 8px; }
 .choices button { min-height: 44px; border-radius: 999px; border: 1.5px solid var(--gray-ui); font-weight: 600; font-size: 15px; }
 .choices button[aria-checked='true'] { border-color: var(--ink); background: var(--ink); color: var(--cream); }
+
+/* Pantallas muy angostas (iPhone SE): botones en una sola línea */
+@media (max-width: 340px) { .btn { font-size: 16px; padding: 0 16px; white-space: nowrap; } }
