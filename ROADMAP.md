@@ -18,5 +18,6 @@
 6. Contenido validado se distribuye dentro del build y queda en Cache Storage vía precache, no copiado a la tabla `content` de IndexedDB: es la misma garantía offline con menos piezas. La tabla queda reservada para descargas autorizadas (comercial). Si se prefiere cumplir el Master literal, se agrega la copia.
 
 ## Riesgos conocidos
+- Netlify «Team protection» bloquea el service worker (el navegador lo descarga sin la cookie de sesión → 401): con la protección activa no hay offline ni instalación. Para probar PWA y para las parejas de prueba, el sitio de pruebas tiene que estar sin protección.
 - AT-58: el navegador puede activar el SW nuevo si se cierran todas las pestañas con un encuentro guardado. Mitigación actual: al reabrir, si la pregunta guardada ya no existe en el contenido nuevo, el encuentro se descarta como dañado (sin tocar favoritas ni historial). Probar en dispositivos.
 - Compartir no funciona dentro del visor de Claude (bloquea Web Share); sí en Netlify.
