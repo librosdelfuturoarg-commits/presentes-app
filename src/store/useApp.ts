@@ -7,12 +7,29 @@ import {
   type Effect,
   type SessionState,
 } from '../engine/engine'
-import { commit, db, getSetting, requestPersistence, setSetting, type FavoriteRow } from '../database/db'
+import {
+  commit,
+  db,
+  getSetting,
+  ownedWrite,
+  reconcileContent,
+  requestPersistence,
+  setSetting,
+  StaleWriterError,
+  type FavoriteRow,
+} from '../database/db'
 import { loadDeckContent } from '../services/content'
+import { acquireOwnership, onOwnershipLost, TAB_ID } from '../services/tabLock'
 import type { DeckContent, ModeConfig } from '../types'
 import { normalizeNames } from '../utils/names'
 
-export type Screen = 'welcome' | 'recover' | 'select' | 'config' | 'game' | 'favorites'
+export type Screen = 'welcome' | 'recover' | 'select' | 'config' | 'game' | 'favorites' | 'otherTab'
+export type OfflineStatus = 'unsupported' | 'preparing' | 'ready' | 'failed'
+
+interface InstallPromptEvent extends Event {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
+}
 
 interface AppState {
   ready: boolean
@@ -29,8 +46,13 @@ interface AppState {
   busy: boolean
   toast: string | null
   lastRemoved: FavoriteRow | null
+  offline: OfflineStatus
+  updateReady: (() => void) | null
+  installEvent: InstallPromptEvent | null
+  installDismissed: boolean
 
   init: () => Promise<void>
+  takeOver: () => Promise<void>
   go: (screen: Screen) => void
   enter: () => void
   start: (rawNames: [string, string], mode: ModeConfig) => Promise<void>
@@ -40,6 +62,7 @@ interface AppState {
   toggleFavorite: (questionId: string) => Promise<void>
   removeFavorite: (questionId: string) => Promise<void>
   undoRemove: () => Promise<void>
+  install: () => Promise<void>
   showToast: (msg: string) => void
 }
 
@@ -74,190 +97,253 @@ function applyEffectsToMemory(shown: Set<string>, closingUsed: Set<string>, effe
 function isSessionUsable(s: SessionState | undefined, content: DeckContent): s is SessionState {
   if (!s || s.schema !== 1 || s.deckId !== content.deck.id) return false
   if (s.questionId && !content.questions.some((q) => q.id === s.questionId)) return false
+  if (s.closingId && !content.closing.some((c) => c.id === s.closingId)) return false
   return true
 }
 
-export const useApp = create<AppState>((set, get) => ({
-  ready: false,
-  screen: 'welcome',
-  content: null,
-  contentError: false,
-  session: null,
-  saved: null,
-  shown: new Set(),
-  closingUsed: new Set(),
-  favorites: [],
-  rememberedNames: ['', ''],
-  storageOk: true,
-  busy: false,
-  toast: null,
-  lastRemoved: null,
-
-  async init() {
-    let content: DeckContent
+export const useApp = create<AppState>((set, get) => {
+  /** Toda escritura pasa por acá: si otra pestaña tomó el control, esta se bloquea. */
+  async function safeWrite(fn: () => Promise<void>, failMsg: string | null): Promise<boolean> {
+    if (!get().storageOk) return false
     try {
-      content = loadDeckContent('parejas-soft')
-    } catch {
-      set({ ready: true, contentError: true })
-      return
-    }
-    const validIds = new Set(content.questions.map((q) => q.id))
-    try {
-      await db.open()
-      const [active, history, closing, favs, names] = await Promise.all([
-        db.activeSession.get('current'),
-        db.questionHistory.toArray(),
-        db.closingHistory.where('deckId').equals(content.deck.id).toArray(),
-        db.favorites.orderBy('addedAt').reverse().toArray(),
-        getSetting<[string, string]>('names', ['', '']),
-      ])
-      // Preguntas retiradas: limpiar referencias locales (AT-24/47).
-      const stale = favs.filter((f) => !validIds.has(f.questionId)).map((f) => f.questionId)
-      if (stale.length) await db.favorites.bulkDelete(stale)
-      let saved: SessionState | null = null
-      if (active) {
-        if (isSessionUsable(active.state, content) && active.state.phase !== 'finished') saved = active.state
-        else await db.activeSession.delete('current') // encuentro dañado: se descarta sin tocar lo demás
+      await fn()
+      return true
+    } catch (e) {
+      if (e instanceof StaleWriterError) {
+        set({ screen: 'otherTab' })
+        return false
       }
-      set({
-        ready: true,
-        content,
-        saved,
-        shown: new Set(history.filter((h) => h.shownCount > 0).map((h) => h.questionId)),
-        closingUsed: new Set(closing.map((c) => c.closingId)),
-        favorites: favs.filter((f) => validIds.has(f.questionId)),
-        rememberedNames: names,
-      })
-      void requestPersistence()
-    } catch {
-      set({ ready: true, content, storageOk: false })
+      if (failMsg) get().showToast(failMsg)
+      return false
     }
-  },
+  }
 
-  go(screen) {
-    set({ screen })
-    window.scrollTo(0, 0)
-  },
+  onOwnershipLost(() => set({ screen: 'otherTab' }))
 
-  enter() {
-    set({ screen: get().saved ? 'recover' : 'select' })
-  },
+  return {
+    ready: false,
+    screen: 'welcome',
+    content: null,
+    contentError: false,
+    session: null,
+    saved: null,
+    shown: new Set(),
+    closingUsed: new Set(),
+    favorites: [],
+    rememberedNames: ['', ''],
+    storageOk: true,
+    busy: false,
+    toast: null,
+    lastRemoved: null,
+    offline: 'unsupported',
+    updateReady: null,
+    installEvent: null,
+    installDismissed: false,
 
-  async start(rawNames, mode) {
-    const s = get()
-    if (!s.content) return
-    const names = normalizeNames(rawNames)
-    const now = Date.now()
-    const session = createSession(
-      {
-        id: crypto.randomUUID(),
-        deckId: s.content.deck.id,
-        contentVersion: s.content.contentVersion,
-        names,
-        mode,
-        seed: (Math.random() * 2 ** 32) >>> 0,
-      },
-      engineCtx(s, now),
-    )
-    set({ session, saved: null, screen: 'game', rememberedNames: [rawNames[0].trim(), rawNames[1].trim()] })
-    if (s.storageOk) {
+    async init() {
+      let content: DeckContent
       try {
-        await setSetting('names', [rawNames[0].trim(), rawNames[1].trim()])
-        await commit(session, [], now)
+        content = loadDeckContent('parejas-soft')
       } catch {
-        set({ storageOk: false })
+        set({ ready: true, contentError: true })
+        return
       }
-    }
-  },
-
-  async dispatch(action) {
-    const s = get()
-    if (!s.session || !s.content || s.busy) return false
-    const now = Date.now()
-    const result = reduce(s.session, action, engineCtx(s, now))
-    if (!result.accepted) return false
-    const mem = applyEffectsToMemory(s.shown, s.closingUsed, result.effects)
-    const ended = result.state.phase === 'finished'
-    set({ busy: true, session: ended ? null : result.state, ...mem, ...(ended ? { screen: 'select' } : {}) })
-    if (s.storageOk) {
+      set({ content })
       try {
-        await commit(ended ? null : result.state, result.effects, now)
+        await db.open()
       } catch {
-        set({ storageOk: false })
-        get().showToast('No pudimos guardar el progreso. Pueden seguir jugando, pero si cierran la app se puede perder.')
+        set({ ready: true, storageOk: false }) // modo temporal (AT-49)
+        return
       }
-    }
-    set({ busy: false })
-    return true
-  },
-
-  resumeSaved() {
-    const saved = get().saved
-    if (!saved) return
-    set({ session: saved, saved: null, screen: 'game' })
-  },
-
-  async discardSaved() {
-    set({ saved: null, screen: 'select' })
-    if (get().storageOk) {
       try {
-        await db.activeSession.delete('current')
-      } catch {
-        /* sin efecto en el juego */
+        if (!(await acquireOwnership(false))) {
+          set({ ready: true, screen: 'otherTab' })
+          return
+        }
+        await reconcileContent(
+          TAB_ID,
+          content.deck.id,
+          content.contentVersion,
+          new Set(content.questions.map((q) => q.id)),
+          new Set(content.closing.map((c) => c.id)),
+        )
+        const [active, history, closing, favs, names, installDismissed] = await Promise.all([
+          db.activeSession.get('current'),
+          db.questionHistory.toArray(),
+          db.closingHistory.where('deckId').equals(content.deck.id).toArray(),
+          db.favorites.orderBy('addedAt').reverse().toArray(),
+          getSetting<[string, string]>('names', ['', '']),
+          getSetting<boolean>('installDismissed', false),
+        ])
+        let saved: SessionState | null = null
+        if (active) {
+          if (isSessionUsable(active.state, content) && active.state.phase !== 'finished') saved = active.state
+          else
+            await ownedWrite(TAB_ID, [db.activeSession], async () => {
+              await db.activeSession.delete('current') // encuentro dañado: se descarta sin tocar lo demás
+            })
+        }
+        set({
+          ready: true,
+          saved,
+          shown: new Set(history.filter((h) => h.shownCount > 0).map((h) => h.questionId)),
+          closingUsed: new Set(closing.map((c) => c.closingId)),
+          favorites: favs,
+          rememberedNames: names,
+          installDismissed,
+        })
+        void requestPersistence()
+      } catch (e) {
+        if (e instanceof StaleWriterError) set({ ready: true, screen: 'otherTab' })
+        else set({ ready: true, storageOk: false })
       }
-    }
-  },
+    },
 
-  async toggleFavorite(questionId) {
-    const s = get()
-    const exists = s.favorites.some((f) => f.questionId === questionId)
-    if (exists) {
-      await get().removeFavorite(questionId)
-      return
-    }
-    const row: FavoriteRow = { questionId, deckId: s.content?.deck.id ?? 'parejas-soft', addedAt: Date.now() }
-    if (!s.storageOk) {
-      s.showToast('No pudimos guardar la favorita en este dispositivo.')
-      return
-    }
-    try {
-      await db.favorites.put(row)
-      set({ favorites: [row, ...get().favorites.filter((f) => f.questionId !== questionId)] })
-    } catch {
-      s.showToast('No pudimos guardar la favorita. Prueben de nuevo.')
-    }
-  },
+    async takeOver() {
+      if (await acquireOwnership(true)) {
+        set({ ready: false, screen: 'welcome', session: null, saved: null })
+        await get().init()
+      }
+    },
 
-  async removeFavorite(questionId) {
-    const s = get()
-    const row = s.favorites.find((f) => f.questionId === questionId)
-    if (!row) return
-    try {
-      await db.favorites.delete(questionId)
+    go(screen) {
+      set({ screen })
+      window.scrollTo(0, 0)
+    },
+
+    enter() {
+      set({ screen: get().saved ? 'recover' : 'select' })
+    },
+
+    async start(rawNames, mode) {
+      const s = get()
+      if (!s.content) return
+      const names = normalizeNames(rawNames)
+      const now = Date.now()
+      const session = createSession(
+        {
+          id: crypto.randomUUID(),
+          deckId: s.content.deck.id,
+          contentVersion: s.content.contentVersion,
+          names,
+          mode,
+          seed: (Math.random() * 2 ** 32) >>> 0,
+        },
+        engineCtx(s, now),
+      )
+      const trimmed: [string, string] = [rawNames[0].trim(), rawNames[1].trim()]
+      set({ session, saved: null, screen: 'game', rememberedNames: trimmed })
+      await safeWrite(async () => {
+        await setSetting(TAB_ID, 'names', trimmed)
+        await commit(TAB_ID, session, [], now)
+      }, 'No pudimos guardar el encuentro. Pueden jugar igual, pero si cierran la app se puede perder.')
+    },
+
+    async dispatch(action) {
+      const s = get()
+      if (!s.session || !s.content || s.busy) return false
+      const now = Date.now()
+      const result = reduce(s.session, action, engineCtx(s, now))
+      if (!result.accepted) return false
+      const mem = applyEffectsToMemory(s.shown, s.closingUsed, result.effects)
+      const ended = result.state.phase === 'finished'
+      set({ busy: true, session: ended ? null : result.state, ...mem, ...(ended ? { screen: 'select' } : {}) })
+      await safeWrite(
+        () => commit(TAB_ID, ended ? null : result.state, result.effects, now),
+        'No pudimos guardar el progreso. Pueden seguir jugando, pero si cierran la app se puede perder.',
+      )
+      set({ busy: false })
+      return true
+    },
+
+    resumeSaved() {
+      const saved = get().saved
+      if (!saved) return
+      set({ session: saved, saved: null, screen: 'game' })
+    },
+
+    async discardSaved() {
+      set({ saved: null, screen: 'select' })
+      await safeWrite(
+        () =>
+          ownedWrite(TAB_ID, [db.activeSession], async () => {
+            await db.activeSession.delete('current')
+          }),
+        null,
+      )
+    },
+
+    async toggleFavorite(questionId) {
+      const s = get()
+      if (s.favorites.some((f) => f.questionId === questionId)) {
+        await get().removeFavorite(questionId)
+        return
+      }
+      if (!s.storageOk) {
+        s.showToast('No pudimos guardar la favorita en este dispositivo.')
+        return
+      }
+      const row: FavoriteRow = { questionId, deckId: s.content?.deck.id ?? 'parejas-soft', addedAt: Date.now() }
+      const ok = await safeWrite(
+        () =>
+          ownedWrite(TAB_ID, [db.favorites], async () => {
+            await db.favorites.put(row)
+          }),
+        'No pudimos guardar la favorita. Prueben de nuevo.',
+      )
+      if (ok) set({ favorites: [row, ...get().favorites.filter((f) => f.questionId !== questionId)] })
+    },
+
+    async removeFavorite(questionId) {
+      const row = get().favorites.find((f) => f.questionId === questionId)
+      if (!row) return
+      const ok = await safeWrite(
+        () =>
+          ownedWrite(TAB_ID, [db.favorites], async () => {
+            await db.favorites.delete(questionId)
+          }),
+        'No pudimos quitar la favorita. Prueben de nuevo.',
+      )
+      if (!ok) return
       set({ favorites: get().favorites.filter((f) => f.questionId !== questionId), lastRemoved: row })
       window.clearTimeout(undoTimer)
       undoTimer = window.setTimeout(() => set({ lastRemoved: null }), 5000)
-    } catch {
-      s.showToast('No pudimos quitar la favorita. Prueben de nuevo.')
-    }
-  },
+    },
 
-  async undoRemove() {
-    const row = get().lastRemoved
-    if (!row) return
-    window.clearTimeout(undoTimer)
-    try {
-      await db.favorites.put(row)
-      const favs = [...get().favorites, row].sort((a, b) => b.addedAt - a.addedAt)
-      set({ favorites: favs, lastRemoved: null })
-    } catch {
-      get().showToast('No pudimos restaurar la favorita.')
-    }
-  },
+    async undoRemove() {
+      const row = get().lastRemoved
+      if (!row) return
+      window.clearTimeout(undoTimer)
+      const ok = await safeWrite(
+        () =>
+          ownedWrite(TAB_ID, [db.favorites], async () => {
+            await db.favorites.put(row)
+          }),
+        'No pudimos restaurar la favorita.',
+      )
+      if (ok) set({ favorites: [...get().favorites, row].sort((a, b) => b.addedAt - a.addedAt), lastRemoved: null })
+    },
 
-  showToast(msg) {
-    window.clearTimeout(toastTimer)
-    set({ toast: msg })
-    toastTimer = window.setTimeout(() => set({ toast: null }), 4500)
-  },
-}))
+    async install() {
+      const ev = get().installEvent
+      if (!ev) return
+      set({ installEvent: null })
+      try {
+        await ev.prompt()
+        const { outcome } = await ev.userChoice
+        if (outcome === 'dismissed') {
+          set({ installDismissed: true })
+          await safeWrite(() => setSetting(TAB_ID, 'installDismissed', true), null)
+        }
+      } catch {
+        /* el navegador decide */
+      }
+    },
+
+    showToast(msg) {
+      window.clearTimeout(toastTimer)
+      set({ toast: msg })
+      toastTimer = window.setTimeout(() => set({ toast: null }), 4500)
+    },
+  }
+})

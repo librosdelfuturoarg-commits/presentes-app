@@ -59,6 +59,11 @@ export function Recover() {
 export function Select() {
   const go = useApp((s) => s.go)
   const storageOk = useApp((s) => s.storageOk)
+  const offline = useApp((s) => s.offline)
+  const installEvent = useApp((s) => s.installEvent)
+  const installDismissed = useApp((s) => s.installDismissed)
+  const install = useApp((s) => s.install)
+  const standalone = typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches
   const decks = loadDecks()
   const active = decks.filter((d) => d.status === 'publicado')
   const future = decks.filter((d) => d.status === 'proximamente')
@@ -105,6 +110,14 @@ export function Select() {
         ))}
       </div>
       <footer className="small muted" style={{ display: 'grid', gap: 6, paddingTop: 8 }}>
+        {installEvent && !installDismissed && !standalone && (
+          <button className="btn-text" style={{ justifySelf: 'start', paddingLeft: 0 }} onClick={install}>
+            Instalar Presentes en este dispositivo
+          </button>
+        )}
+        {offline === 'ready' && <p>Listo para jugar sin conexión.</p>}
+        {offline === 'preparing' && <p>Preparando todo para que puedan jugar sin conexión…</p>}
+        {offline === 'failed' && <p>No pudimos preparar el modo sin conexión. Pueden jugar con internet.</p>}
         <p>Sus favoritas e historial se guardan solo en este dispositivo. Si borran los datos del navegador, se pueden perder.</p>
         <p>
           Versión {__APP_VERSION__} · contenido provisorio

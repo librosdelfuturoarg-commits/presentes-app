@@ -1,17 +1,21 @@
 # Roadmap
 
-## MVP 48 h (hecho en código, pendiente de prueba en dispositivos)
-Ver CHANGELOG 0.1.0-mvp.
-
 ## Para cerrar 0.1
-- Contenido real (30 + 10) y logo/isotipo SVG definitivos; ajustar pantallas contra referencias originales.
-- PWA: Vite PWA Plugin + Workbox injectManifest, offline completo, actualizaciones fuera de encuentro (AT-52–61).
-- Web Locks entre pestañas (AT-45), migraciones Dexie probadas, contenido en IndexedDB.
-- Lista de espera (servicio online a definir), instalación discreta, pantalla de información.
-- CI con GitHub Actions, ESLint/Prettier, Playwright, React Testing Library; pruebas en Android Chrome e iPhone Safari reales.
-- Pendientes de diseño: contraste blanco/amarillo de transición, tono exacto azul de cierre, animación splash.
+- [ ] Contenido definitivo 30 + 10 (ChatGPT/Alex) en el formato de `content/parejas/*.json`.
+- [ ] Logo e isotipo SVG definitivos; iconos PWA definitivos (hoy: P amarilla provisoria).
+- [ ] Cotejar cada pantalla con las referencias originales.
+- [ ] Decisiones de diseño: contraste transición, azul exacto del cierre (hoy #17205A), splash.
+- [ ] Lista de espera: definir servicio online separado (el Master no lo define).
+- [ ] Pruebas en dispositivos reales: ver PRUEBAS_DISPOSITIVOS.md.
+- [ ] Netlify `develop` → validación → aprobación → `main`.
 
-## Decisiones tomadas en el MVP que conviene validar
-- Mazo agotado tiene precedencia sobre nivel agotado en progresivo/aleatorio/manual; en nivel fijo manda el nivel.
-- Sin nombres: «Persona 1» / «Persona 2». Nombres iguales: «Ana 1» / «Ana 2».
-- Al recuperar un encuentro en pantalla de pregunta, el bloqueo de 3 s no se reinicia.
+## Decisiones tomadas que necesitan aprobación
+1. Mazo agotado tiene precedencia sobre nivel agotado en progresivo/aleatorio/manual; en nivel fijo manda el nivel.
+2. Sin nombres: «Persona 1» / «Persona 2». Nombres iguales: «Ana 1» / «Ana 2».
+3. Al recuperar un encuentro en pantalla de pregunta, el bloqueo de 3 s no se reinicia.
+4. IDs del contenido definitivo: proponer reusar PAR-000001–030 (el provisorio nunca se publicó) o arrancar en 031.
+5. Contenido validado se distribuye dentro del build y queda en Cache Storage vía precache, no copiado a la tabla `content` de IndexedDB: es la misma garantía offline con menos piezas. La tabla queda reservada para descargas autorizadas (comercial). Si se prefiere cumplir el Master literal, se agrega la copia.
+
+## Riesgos conocidos
+- AT-58: el navegador puede activar el SW nuevo si se cierran todas las pestañas con un encuentro guardado. Mitigación actual: al reabrir, si la pregunta guardada ya no existe en el contenido nuevo, el encuentro se descarta como dañado (sin tocar favoritas ni historial). Probar en dispositivos.
+- Compartir no funciona dentro del visor de Claude (bloquea Web Share); sí en Netlify.

@@ -39,6 +39,11 @@ const closingSchema = z.object({
   revision: z.number().int().min(1),
 })
 
+const ID_PREFIX: Record<string, string> = { 'parejas-soft': 'PAR', amigos: 'AMI', nido: 'NID' }
+export function idPrefix(deck: Deck): string {
+  return ID_PREFIX[deck.id] ?? deck.id.slice(0, 3).toUpperCase()
+}
+
 export interface ValidationResult {
   questions: Question[]
   closing: ClosingPhrase[]
@@ -62,6 +67,10 @@ export function validateDeckContent(deck: Deck, rawQuestions: unknown[], rawClos
       continue
     }
     seen.add(q.id)
+    if (!q.id.startsWith(`${idPrefix(deck)}-`)) {
+      errors.push(`${q.id} no usa el prefijo del mazo`)
+      continue
+    }
     if (q.deckId !== deck.id) {
       errors.push(`${q.id} referencia otro mazo`)
       continue
@@ -76,11 +85,23 @@ export function validateDeckContent(deck: Deck, rawQuestions: unknown[], rawClos
   const closing: ClosingPhrase[] = []
   for (const raw of rawClosing) {
     const parsed = closingSchema.safeParse(raw)
-    if (!parsed.success || seen.has(parsed.data.id)) {
-      errors.push(`Reflexión inválida o duplicada`)
+    if (!parsed.success) {
+      errors.push(`Reflexión inválida: ${JSON.stringify(raw).slice(0, 60)}`)
+      continue
+    }
+    if (seen.has(parsed.data.id)) {
+      errors.push(`ID duplicado: ${parsed.data.id}`)
       continue
     }
     seen.add(parsed.data.id)
+    if (parsed.data.deckId !== deck.id) {
+      errors.push(`${parsed.data.id} referencia otro mazo`)
+      continue
+    }
+    if (!parsed.data.id.startsWith(`${idPrefix(deck)}-C-`)) {
+      errors.push(`${parsed.data.id} no usa el prefijo del mazo`)
+      continue
+    }
     if (parsed.data.status === 'activa') closing.push(parsed.data)
   }
   return { questions, closing, errors }
@@ -95,6 +116,6 @@ export function loadDeckContent(deckId: string): DeckContent {
   if (!deck || deck.status !== 'publicado') throw new Error('Mazo no disponible')
   if (deckId !== 'parejas-soft') throw new Error('Mazo sin contenido')
   const { questions, closing, errors } = validateDeckContent(deck, parejasQuestions.questions, parejasClosing.closing)
-  if (errors.length && import.meta.env.DEV) console.warn('[contenido]', errors)
+  if (errors.length && import.meta.env?.DEV) console.warn('[contenido]', errors)
   return { deck, contentVersion: parejasQuestions.contentVersion, questions, closing }
 }
