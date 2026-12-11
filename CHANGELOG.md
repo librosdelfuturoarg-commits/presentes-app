@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-mvp.9 — 2026-12-11
+- Feedback: aviso de privacidad junto al comentario libre (Plan de pruebas §7).
+- docs/PLAN_DE_PRUEBAS.md (versión 1.0, ChatGPT).
+
 ## 0.1.0-mvp.8 — 2026-12-11 — correcciones de la auditoría de Gemini
 - Pestañas: al pasar a la caché del navegador (pagehide persisted) ya no se libera la propiedad; evita que el propio usuario quede bloqueado al volver en móviles.
 - Manual: el selector de nivel deshabilita niveles sin preguntas y avisa cuando un nivel ya se jugó entero.

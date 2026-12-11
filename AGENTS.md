@@ -6,3 +6,4 @@ Antes de programar, leer `PRESENTES_MASTER.md` (fuente de verdad). No agregar ni
 - Correr `npm test` y `npm run build` antes de cada cambio. Registrar cambios en CHANGELOG.md.
 - Nunca publicar a producción (`main`) sin aprobación explícita.
 - Cambios de base de datos: seguir docs/MIGRACIONES.md. Auditoría externa: docs/GUIA_QA.md. Entregables de diseño/contenido: docs/ENTREGABLES_DISENO_Y_CONTENIDO.md.
+- Prueba con parejas: docs/PLAN_DE_PRUEBAS.md. Durante la prueba, build estable: solo correcciones críticas (P0), con versión y fecha registradas.

@@ -116,7 +116,10 @@ export function Feedback() {
         <Choice label="¿Pagarían por nuevos mazos?" options={SNT} value={f.pagarian} onChange={set('pagarian')} />
         <div className="field">
           <label htmlFor="fb-com">¿Algo más que quieran contarnos?</label>
-          <textarea id="fb-com" className="input textarea" maxLength={1000} rows={3} value={f.comentario} onChange={(e) => set('comentario')(e.target.value)} />
+          <p id="fb-com-note" className="small muted">
+            Cuéntennos cómo fue la experiencia de jugar. No hace falta que compartan las respuestas a las preguntas ni nada de lo que conversaron: eso queda entre ustedes.
+          </p>
+          <textarea id="fb-com" className="input textarea" maxLength={1000} rows={3} aria-describedby="fb-com-note" value={f.comentario} onChange={(e) => set('comentario')(e.target.value)} />
         </div>
         {msg && (
           <p className="small" role="alert" style={{ color: '#b3261e' }}>
