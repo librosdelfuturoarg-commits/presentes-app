@@ -50,6 +50,10 @@ function show(title: string, r: { added: string[]; revised: string[]; archived: 
   }
 }
 
+process.on('uncaughtException', (e) => {
+  console.error('\nERROR: ' + e.message + '\nNo se escribió nada.')
+  process.exit(1)
+})
 const pq = arg('preguntas')
 if (pq) {
   const r = importQuestions(readFileSync(pq, 'utf8'), qFile.questions, { ...opts, lastId: ids.lastQuestion })

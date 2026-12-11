@@ -40,9 +40,16 @@ export function parseCsv(text: string): string[][] {
   return rows.filter((r) => r.some((f) => f.trim() !== ''))
 }
 
+export class CsvShapeError extends Error {}
+
 function records(text: string): Record<string, string>[] {
   const [head, ...rows] = parseCsv(text)
   const keys = head.map((h) => h.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''))
+  const bad = rows.map((r, n) => (r.length > keys.length ? n + 2 : 0)).filter(Boolean)
+  if (bad.length)
+    throw new CsvShapeError(
+      `Fila(s) ${bad.join(', ')}: tienen más columnas que el encabezado. Seguramente un texto con coma quedó sin comillas.`,
+    )
   return rows.map((r) => Object.fromEntries(keys.map((k, i) => [k, (r[i] ?? '').trim()])))
 }
 

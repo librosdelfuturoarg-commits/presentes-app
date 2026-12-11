@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0 — app 0.1.0 · contenido 0.1.0 · Master 1.1 — 2026-12-11 — VERSIÓN DE PRUEBA CON PAREJAS
+Aprobada por Alexis para la validación con 5–10 parejas (docs/PLAN_DE_PRUEBAS.md). Durante la prueba solo se aceptan correcciones críticas (P0), registradas con versión y fecha.
+- Contenido 0.1.0: 30 preguntas + 10 reflexiones (ChatGPT, revisión Gemini). PAR-C-000001 y PAR-C-000010 neutralizadas en género (revisión 2).
+- Importador: frena si un texto con coma quedó sin comillas (antes podía partir la fila).
+- Pruebas: 49 unitarias + 57 E2E (Android Chrome, iPhone Safari, Firefox).
+
 ## Contenido 0.1.0-rc2 — 2026-12-11
 - Revisión editorial (Gemini), correcciones menores con mismo ID y revisión +1: PAR-000014 («en pareja», neutro en género), PAR-000025 («ocupe», rioplatense), PAR-C-000005 («rato compartido», neutro en género).
 

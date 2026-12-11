@@ -1,6 +1,6 @@
 {
   "deckId": "parejas-soft",
-  "contentVersion": "0.1.0-rc2",
+  "contentVersion": "0.1.0",
   "questions": [
     {
       "id": "PAR-000001",

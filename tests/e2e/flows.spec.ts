@@ -39,6 +39,24 @@ test('recuperación exacta tras recargar', async ({ page }) => {
   await page.getByRole('button', { name: /Continuar/ }).click()
   const q = await page.locator('h1.question').textContent()
   const turn = await page.locator('.turn strong').textContent()
+  // La recuperación es hasta la última transacción confirmada (Master §6): esperar a que el paso quede guardado.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<string | undefined>((res) => {
+            const r = indexedDB.open('presentes')
+            r.onsuccess = () => {
+              const g = r.result.transaction('activeSession').objectStore('activeSession').get('current')
+              g.onsuccess = () => {
+                res(g.result?.state?.phase)
+                r.result.close()
+              }
+            }
+          }),
+      ),
+    )
+    .toBe('question')
   await page.reload()
   await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
   await page.getByRole('button', { name: 'Retomar encuentro' }).click()

@@ -1,5 +1,5 @@
 id,texto,estado
-PAR-C-000001,"Antes de terminar, cuéntense qué respuesta del otro les gustaría recordar de este encuentro.",activa
+PAR-C-000001,"Antes de terminar, cuéntense qué respuesta de este encuentro les gustaría recordar.",activa
 PAR-C-000002,Elijan algo que descubrieron hoy y que les gustaría seguir conversando en otro momento.,activa
 PAR-C-000003,Piensen en alguna de las historias que escucharon hoy que merezca una segunda parte.,activa
 PAR-C-000004,"Antes de seguir con el día, regálense unos minutos más sin ninguna pregunta que responder.",activa
@@ -8,4 +8,4 @@ PAR-C-000006,Elijan un pequeño plan que haya surgido de esta conversación y en
 PAR-C-000007,Cuéntense qué pregunta de hoy les gustaría volver a responder dentro de algunos años.,activa
 PAR-C-000008,Compartan algo que les haya sorprendido de sus propias respuestas.,activa
 PAR-C-000009,"Si alguna conversación quedó a medias, pueden retomarla otro día. No hace falta terminar todas las historias hoy.",activa
-PAR-C-000010,"Por hoy, dejen las preguntas acá. Quédense un ratito más con la compañía del otro.",activa
+PAR-C-000010,"Por hoy, dejen las preguntas acá. Quédense un ratito más en compañía.",activa

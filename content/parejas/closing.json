@@ -1,13 +1,13 @@
 {
   "deckId": "parejas-soft",
-  "contentVersion": "0.1.0-rc2",
+  "contentVersion": "0.1.0",
   "closing": [
     {
       "id": "PAR-C-000001",
       "deckId": "parejas-soft",
-      "text": "Antes de terminar, cuéntense qué respuesta del otro les gustaría recordar de este encuentro.",
+      "text": "Antes de terminar, cuéntense qué respuesta de este encuentro les gustaría recordar.",
       "status": "activa",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "PAR-C-000002",
@@ -68,9 +68,9 @@
     {
       "id": "PAR-C-000010",
       "deckId": "parejas-soft",
-      "text": "Por hoy, dejen las preguntas acá. Quédense un ratito más con la compañía del otro.",
+      "text": "Por hoy, dejen las preguntas acá. Quédense un ratito más en compañía.",
       "status": "activa",
-      "revision": 1
+      "revision": 2
     }
   ]
 }
