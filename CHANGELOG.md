@@ -1,5 +1,13 @@
 # Changelog
 
+## Rama feature/acceso-pago — fase 1: servidor — 2026-12-11 (no integrada)
+- Netlify Functions: `/api/impultienda` (webhook: pago confirmado, reembolso, contracargo; verificación de firma HMAC o token; idempotente), `/api/activar` (email + pedido → token; máx. 2 dispositivos; límite de intentos), `/api/mazo` (contenido pago con token y compra activa), `/api/estado` (revalidación).
+- Netlify Blobs con lectura consistente; email guardado solo como hash con clave secreta.
+- Contenido pago solo dentro de la función `/api/mazo` (la app todavía lo incluye: se quita en la fase 2).
+- 17 pruebas del servidor; tipos del servidor verificados en `npm run typecheck`.
+- Pendiente: confirmar formato exacto de la firma con un evento real de «Enviar prueba».
+- Guía para Alexis: docs/ACCESO_PAGO_CONFIGURACION.md.
+
 ## Herramientas — 2026-12-11 (sin cambios en la app publicada)
 - `npm run feedback:informe`: indicadores del Plan de pruebas §8 desde el CSV de Netlify Forms (promedios y % sobre válidas, semáforo, modos, textos a clasificar; excluye envíos «PRUEBA»). 4 pruebas.
 - Seguridad (AT-75): `npm audit` sin vulnerabilidades en dependencias de producción; CI falla ante vulnerabilidades altas de producción; Dependabot semanal hacia develop. 4 vulnerabilidades moderadas solo en herramientas de compilación (workbox-build → glob/minimatch), sin corrección compatible todavía: aceptadas y vigiladas.
