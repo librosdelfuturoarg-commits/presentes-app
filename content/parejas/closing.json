@@ -1,0 +1,17 @@
+{
+  "deckId": "parejas-soft",
+  "contentVersion": "0.1.0-provisorio",
+  "_nota": "CONTENIDO PROVISORIO para pruebas técnicas. No es la selección definitiva.",
+  "closing": [
+    { "id": "PAR-C-000001", "deckId": "parejas-soft", "text": "Lo que se dijo hoy ya es parte de su historia.", "status": "activa", "revision": 1 },
+    { "id": "PAR-C-000002", "deckId": "parejas-soft", "text": "Conocerse no es un lugar al que se llega: es un camino que se elige.", "status": "activa", "revision": 1 },
+    { "id": "PAR-C-000003", "deckId": "parejas-soft", "text": "A veces una pregunta abre una puerta que estaba ahí hace años.", "status": "activa", "revision": 1 },
+    { "id": "PAR-C-000004", "deckId": "parejas-soft", "text": "Escucharse también es una forma de abrazarse.", "status": "activa", "revision": 1 },
+    { "id": "PAR-C-000005", "deckId": "parejas-soft", "text": "Hoy se regalaron tiempo. No es poca cosa.", "status": "activa", "revision": 1 },
+    { "id": "PAR-C-000006", "deckId": "parejas-soft", "text": "Las historias compartidas tienen la costumbre de volverse raíz.", "status": "activa", "revision": 1 },
+    { "id": "PAR-C-000007", "deckId": "parejas-soft", "text": "Quizás alguna respuesta los sorprendió. Esa es la parte linda.", "status": "activa", "revision": 1 },
+    { "id": "PAR-C-000008", "deckId": "parejas-soft", "text": "Estar presentes es elegir mirarse, aunque el día haya sido largo.", "status": "activa", "revision": 1 },
+    { "id": "PAR-C-000009", "deckId": "parejas-soft", "text": "Lo cotidiano también guarda cosas extraordinarias para contar.", "status": "activa", "revision": 1 },
+    { "id": "PAR-C-000010", "deckId": "parejas-soft", "text": "Cada encuentro deja algo. Mañana van a saber un poco más qué.", "status": "activa", "revision": 1 }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "decks": [
+    {
+      "id": "parejas-soft",
+      "name": "Parejas",
+      "subtitle": "Soft",
+      "description": "Para conocerse un poco más, aunque ya se conozcan un montón.",
+      "status": "publicado",
+      "playerCount": 2,
+      "levels": ["descubrir", "acercarnos", "profundizar"],
+      "modes": ["fijo", "progresivo", "aleatorio", "manual"],
+      "language": "es-AR",
+      "questions": "parejas/questions.json",
+      "closing": "parejas/closing.json",
+      "waitlistUrl": null
+    },
+    { "id": "familia", "name": "Familia", "subtitle": "con niñas y niños", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null },
+    { "id": "mama-papa", "name": "Mamá y Papá", "subtitle": "", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null },
+    { "id": "abuelos", "name": "Abuelas y abuelos", "subtitle": "", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null },
+    { "id": "amigos", "name": "Amigos", "subtitle": "", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null },
+    { "id": "nido", "name": "Nido", "subtitle": "embarazo y primeros años", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null }
+  ]
+}
