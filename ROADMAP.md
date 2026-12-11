@@ -20,8 +20,8 @@
 
 Incorporadas en PRESENTES_MASTER.md versión 1.1 (2026-12-11).
 
-## Pendiente de decisión
-- (Auditoría Gemini, severidad alta, AT-58) Si el navegador activa una versión nueva con preguntas retiradas mientras hay un encuentro guardado, hoy ese encuentro se descarta como dañado. Propuesta: «reparar» el encuentro (conservar turno, modo y progreso; reemplazar la pregunta retirada por otra del mismo nivel) en vez de descartarlo.
+## Pendientes de baja prioridad
+- (Auditoría Gemini, AT-58, decidido 2026-12-11: no hacer por ahora) Si el navegador activa una versión nueva con preguntas retiradas mientras hay un encuentro guardado, ese encuentro se descarta como dañado (favoritas e historial se conservan). Posible mejora futura: «reparar» el encuentro (conservar turno, modo y progreso; reemplazar la pregunta retirada por otra del mismo nivel). Requiere aprobación porque cambia la regla del Master «encuentro dañado: permitir nuevo».
 
 ## Riesgos conocidos
 - Netlify «Team protection» bloquea el service worker (el navegador lo descarga sin la cookie de sesión → 401): con la protección activa no hay offline ni instalación. Para probar PWA y para las parejas de prueba, el sitio de pruebas tiene que estar sin protección.
