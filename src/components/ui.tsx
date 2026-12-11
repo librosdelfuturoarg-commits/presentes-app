@@ -1,16 +1,18 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useApp } from '../store/useApp'
+import { BRAND, COLON, WORD_D } from './brand'
 
-/** Logo provisorio en texto. Reemplazar por el SVG aprobado cuando esté disponible. */
-export function Logo({ size = 'sm', tone = 'blue' }: { size?: 'sm' | 'lg'; tone?: 'blue' | 'white' | 'cream' }) {
+/** Logo «presentes» con dos puntos amarillos (vectores de la marca). */
+export function Logo({ size = 'sm', tone = 'blue' }: { size?: 'sm' | 'lg'; tone?: 'blue' | 'white' | 'cream' | 'ink' }) {
+  const fill = tone === 'white' ? '#fff' : tone === 'cream' ? BRAND.cream : tone === 'ink' ? BRAND.ink : BRAND.blue
+  const dots = tone === 'white' ? '#fff' : BRAND.yellow
   return (
-    <span className={`logo ${size} ${tone === 'blue' ? '' : tone}`} aria-label="presentes" role="img">
-      <span aria-hidden="true">presentes</span>
-      <span className="dots" aria-hidden="true">
-        <i />
-        <i />
-      </span>
-    </span>
+    <svg className={`logo ${size}`} viewBox="0 0 975 201" role="img" aria-label="presentes">
+      <path d={WORD_D} fill={fill} fillRule="evenodd" />
+      {COLON.map((c) => (
+        <circle key={c.cy} cx={c.cx} cy={c.cy} r={c.r} fill={dots} />
+      ))}
+    </svg>
   )
 }
 

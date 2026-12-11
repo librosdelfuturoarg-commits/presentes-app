@@ -20,6 +20,10 @@
 
 Incorporadas en PRESENTES_MASTER.md versión 1.1 (2026-12-11).
 
+## Decisiones de diseño (2026-12-11)
+- Aprobado: isotipo ·p· (p con dos puntos coral); el logo de la app conserva los dos puntos amarillos; apertura en fondo crema. Idea de animación A «Despliegue» (por defecto).
+- A confirmar: color del logo en la app (hoy azul #2346BE; las exploraciones usan negro azulado); colores de las exploraciones (#252A36, #F27461, #F5D66B) vs paleta del Master (#101521, #FF7859, #FFCA48); archivos SVG de origen para reemplazar la vectorización.
+
 ## Pendientes de baja prioridad
 - (Auditoría Gemini, AT-58, decidido 2026-12-11: no hacer por ahora) Si el navegador activa una versión nueva con preguntas retiradas mientras hay un encuentro guardado, ese encuentro se descarta como dañado (favoritas e historial se conservan). Posible mejora futura: «reparar» el encuentro (conservar turno, modo y progreso; reemplazar la pregunta retirada por otra del mismo nivel). Requiere aprobación porque cambia la regla del Master «encuentro dañado: permitir nuevo».
 

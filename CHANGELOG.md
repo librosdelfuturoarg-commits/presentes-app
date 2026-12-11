@@ -1,5 +1,11 @@
 # Changelog
 
+## Rama diseno/logo — 2026-12-11 (no publicada en pruebas; pendiente de aprobación)
+- Logo vectorial desde los archivos de Alex (Logo_final, Logo_P_blanco; diferencia < 1 % con el original): «presentes» + dos puntos amarillos en todas las pantallas y en la imagen compartida.
+- Isotipo ·p· (p negro azulado, puntos coral): favicon, íconos PWA (círculo amarillo; maskable y Apple en cuadrado amarillo).
+- Apertura «Despliegue» en crema: ·p· → los puntos coral se cierran → la p se ubica → se despliega la palabra → aparecen los dos puntos amarillos (≈ 2,3 s; primer cuadro estático en el HTML; sin animación con movimiento reducido).
+- Colores de la paleta del Master, no los de las exploraciones (ver ROADMAP).
+
 ## 0.1.0 — app 0.1.0 · contenido 0.1.0 · Master 1.1 — 2026-12-11 — VERSIÓN DE PRUEBA CON PAREJAS
 Aprobada por Alexis para la validación con 5–10 parejas (docs/PLAN_DE_PRUEBAS.md). Durante la prueba solo se aceptan correcciones críticas (P0), registradas con versión y fecha.
 - Contenido 0.1.0: 30 preguntas + 10 reflexiones (ChatGPT, revisión Gemini). PAR-C-000001 y PAR-C-000010 neutralizadas en género (revisión 2).

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useApp } from './store/useApp'
 import { Logo, Toasts } from './components/ui'
-import { Isotipo } from './components/Isotipo'
+import { BRAND, COLON, ISO_DOTS, VB, WORD_D } from './components/brand'
 import { Recover, Select, Welcome } from './screens/Start'
 import { Config } from './screens/Config'
 import { Game } from './screens/Game'
@@ -24,25 +24,34 @@ function OtherTab() {
   )
 }
 
-const SPLASH_MS = 2000
+const SPLASH_MS = 2300
 
 function Splash({ onDone }: { onDone: () => void }) {
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   // El HTML ya pintó la P antes de cargar el JavaScript: el splash dura ~2 s desde la carga, no desde React.
-  const [remaining] = useState(() => Math.max(reduced ? 300 : 1200, (reduced ? 700 : SPLASH_MS) - performance.now()))
+  const [remaining] = useState(() => Math.max(reduced ? 300 : 1500, (reduced ? 700 : SPLASH_MS) - performance.now()))
   useEffect(() => {
     const t = window.setTimeout(onDone, remaining)
     return () => window.clearTimeout(t)
   }, [onDone, remaining])
-  // Versión provisoria: P → presentes. La animación definitiva está pendiente (Master §2).
+  // Animación «Despliegue» (aprobada como idea A): ·p· → los puntos coral se cierran, la p se ubica y se despliega la palabra.
   return (
     <main className="splash" aria-label="Presentes" onClick={onDone} style={{ ['--splash-ms' as string]: `${remaining}ms` }}>
-      <span className="splash-p">
-        <Isotipo />
-      </span>
-      <span className="splash-logo">
-        <Logo size="lg" />
-      </span>
+      <div className="wm-anim">
+        <div className="wm-word">
+          <svg viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} aria-hidden="true">
+            <path d={WORD_D} fill={BRAND.ink} fillRule="evenodd" />
+            {COLON.map((c) => (
+              <circle key={c.cy} className="colon" cx={c.cx} cy={c.cy} r={c.r} fill={BRAND.yellow} />
+            ))}
+          </svg>
+        </div>
+        <svg className="wm-dots" viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`} aria-hidden="true">
+          {ISO_DOTS.map((d) => (
+            <circle key={d.cx} className="iso-dot" cx={d.cx} cy={d.cy} r={d.r} fill={BRAND.coral} />
+          ))}
+        </svg>
+      </div>
     </main>
   )
 }

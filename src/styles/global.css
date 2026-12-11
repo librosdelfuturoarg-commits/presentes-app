@@ -44,15 +44,10 @@ button:disabled { cursor: default; }
 }
 .full-bg { min-height: 100dvh; width: 100%; }
 
-/* ---------- Logo (provisorio hasta tener el SVG) ---------- */
-.logo { display: inline-flex; align-items: flex-end; font-family: var(--serif); color: var(--blue); line-height: 1; letter-spacing: -0.01em; }
-.logo .dots { display: inline-flex; flex-direction: column; gap: 0.13em; margin-left: 0.08em; margin-bottom: 0.1em; }
-.logo .dots i { width: 0.15em; height: 0.15em; border-radius: 50%; background: var(--yellow); }
-.logo.lg { font-size: 56px; }
-.logo.sm { font-size: 26px; }
-.logo.white { color: #fff; }
-.logo.white .dots i { background: #fff; }
-.logo.cream { color: var(--cream); }
+/* ---------- Logo (vectores de marca) ---------- */
+.logo { display: block; width: auto; }
+.logo.lg { height: 50px; }
+.logo.sm { height: 24px; }
 .logo-row { display: flex; justify-content: center; }
 
 /* ---------- Comillas de fondo ---------- */
@@ -293,15 +288,20 @@ button:disabled { cursor: default; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-/* ---------- Splash (provisorio) ---------- */
-.splash { min-height: 100dvh; display: grid; place-items: center; background: var(--cream); }
-.splash > * { grid-area: 1 / 1; }
-.splash-p { display: block; line-height: 0; animation: splash-p var(--splash-ms, 2s) ease forwards; }
-.splash-logo { opacity: 0; animation: splash-logo var(--splash-ms, 2s) ease forwards; }
-@keyframes splash-p { 0%, 30% { opacity: 1; transform: none; } 55%, 100% { opacity: 0; transform: scale(0.6); } }
-@keyframes splash-logo { 0%, 40% { opacity: 0; } 70%, 100% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .splash-p { display: none; } .splash-logo { opacity: 1; } }
-:focus:not(:focus-visible) { outline: none; }
+/* ---------- Splash «Despliegue» ----------
+   Estado base = cuadro final (logo completo); las animaciones parten del cuadro ·p· (fill-mode both).
+   Con movimiento reducido no hay animación y se ve directamente el logo. */
+.splash { min-height: 100dvh; display: grid; place-items: center; background: var(--cream); cursor: pointer; }
+.wm-anim { position: relative; width: min(78vw, 320px); aspect-ratio: 1020 / 201; animation: wm-move var(--splash-ms, 2s) cubic-bezier(0.65, 0, 0.35, 1) both; }
+.wm-word { position: absolute; inset: 0; animation: wm-reveal var(--splash-ms, 2s) cubic-bezier(0.65, 0, 0.35, 1) both; }
+.wm-word svg, .wm-dots { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.iso-dot { transform-box: fill-box; transform-origin: center; transform: scale(0); animation: iso-dot var(--splash-ms, 2s) ease both; }
+.colon { transform-box: fill-box; transform-origin: center; animation: colon var(--splash-ms, 2s) ease both; }
+@keyframes wm-move { 0%, 24% { transform: translateX(39.36%); } 72%, 100% { transform: none; } }
+@keyframes wm-reveal { 0%, 26% { clip-path: inset(0 83.4% 0 0); } 74%, 100% { clip-path: inset(0 0 0 0); } }
+@keyframes iso-dot { 0%, 12% { transform: scale(1); opacity: 1; } 34%, 100% { transform: scale(0); opacity: 0; } }
+@keyframes colon { 0%, 74% { transform: scale(0); } 86%, 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .iso-dot { opacity: 0; } }
 h1[tabindex="-1"]:focus { outline: none; } /* foco programático para lectores de pantalla, sin anillo visible */
 
 /* ---------- Formularios ---------- */

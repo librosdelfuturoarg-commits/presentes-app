@@ -1,9 +1,8 @@
 /** Imagen 9:16 local, sin datos personales (Canvas API + Web Share API, AT-63). */
+import { BRAND, COLON, WORD_D } from '../components/brand'
 const W = 1080
 const H = 1920
 const CREAM = '#FFF8ED'
-const BLUE = '#2346BE'
-const YELLOW = '#FFCA48'
 const INK = '#101521'
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
@@ -33,19 +32,21 @@ export async function renderShareImage(question: string): Promise<Blob> {
   ctx.fillStyle = CREAM
   ctx.fillRect(0, 0, W, H)
 
-  // Logo provisorio: «presentes» + dos puntos amarillos (reemplazar por SVG definitivo).
-  ctx.font = '400 84px "DM Serif Display"'
-  ctx.fillStyle = BLUE
-  ctx.textBaseline = 'alphabetic'
-  const logo = 'presentes'
-  const lw = ctx.measureText(logo).width
-  const lx = (W - lw - 30) / 2
-  ctx.fillText(logo, lx, 230)
-  ctx.fillStyle = YELLOW
-  ctx.beginPath()
-  ctx.arc(lx + lw + 18, 180, 9, 0, Math.PI * 2)
-  ctx.arc(lx + lw + 18, 218, 9, 0, Math.PI * 2)
-  ctx.fill()
+  // Logo de marca (vectores): «presentes» + dos puntos amarillos, centrado arriba.
+  const logoW = 360
+  const sc = logoW / 975
+  ctx.save()
+  ctx.translate((W - logoW) / 2, 150)
+  ctx.scale(sc, sc)
+  ctx.fillStyle = BRAND.blue
+  ctx.fill(new Path2D(WORD_D), 'evenodd')
+  ctx.fillStyle = BRAND.yellow
+  for (const c of COLON) {
+    ctx.beginPath()
+    ctx.arc(c.cx, c.cy, c.r, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.restore()
 
   // Pregunta: tipografía adaptativa independiente del tamaño elegido en el juego.
   const margin = 110
