@@ -85,12 +85,12 @@ function Transition({ session }: { session: SessionState }) {
         <div className="logo-row" style={{ position: 'relative' }}>
           <Logo tone="white" />
         </div>
-        <div className="who" style={{ position: 'relative' }}>
-          <p className="label">Es el turno de</p>
-          <p className="name">
+        <h1 className="who" style={{ position: 'relative', fontWeight: 400 }}>
+          <span className="label" style={{ display: 'block' }}>Es el turno de</span>
+          <span className={`name ${name.length > 18 ? 'xlong' : name.length > 11 ? 'long' : ''}`} style={{ display: 'block' }}>
             <span>{name}</span>
-          </p>
-        </div>
+          </span>
+        </h1>
         <button className="btn primary" style={{ position: 'relative' }} onClick={() => dispatch({ type: 'continue' })}>
           Continuar <ArrowRight size={18} aria-hidden="true" />
         </button>
@@ -142,17 +142,24 @@ function Card({ session }: { session: SessionState }) {
 
       <div className="card-actions">
         <div className="row">
-          <button
-            className="level-chip"
-            onClick={manual ? () => setLevelSheet(true) : undefined}
-            disabled={!manual}
-            aria-label={manual ? `Nivel ${LEVEL_LABEL[level]}. Tocar para cambiar el nivel de la próxima pregunta` : `Nivel ${LEVEL_LABEL[level]}`}
-            style={manual ? { textDecoration: 'underline', textUnderlineOffset: 4 } : undefined}
-          >
-            <span className={`sw lv-${level}`} aria-hidden="true" />
-            {LEVEL_LABEL[level]}
-            {pending && <span className="small muted">· sigue {LEVEL_LABEL[pending]}</span>}
-          </button>
+          {manual ? (
+            <button
+              className="level-chip"
+              onClick={() => setLevelSheet(true)}
+              aria-label={`Nivel ${LEVEL_LABEL[level]}. Tocar para cambiar el nivel de la próxima pregunta`}
+              style={{ textDecoration: 'underline', textUnderlineOffset: 4 }}
+            >
+              <span className={`sw lv-${level}`} aria-hidden="true" />
+              {LEVEL_LABEL[level]}
+              {pending && <span className="small muted">· sigue {LEVEL_LABEL[pending]}</span>}
+            </button>
+          ) : (
+            <span className="level-chip">
+              <span className={`sw lv-${level}`} aria-hidden="true" />
+              <span className="sr-only">Nivel </span>
+              {LEVEL_LABEL[level]}
+            </span>
+          )}
           <div className="circles">
             <button
               className={`circle ${isFav ? 'on' : ''}`}

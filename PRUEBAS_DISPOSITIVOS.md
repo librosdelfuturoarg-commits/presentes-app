@@ -14,5 +14,5 @@ Probar en Android Chrome, iPhone Safari (y app instalada) y escritorio. Anotar d
 10. Dos pestañas: la segunda muestra «Usar en esta pestaña».
 11. Pantalla encendida durante el juego.
 12. Instalar desde el botón discreto (Android) / «Agregar a inicio» (iPhone).
-13. Actualización: con un encuentro guardado, publicar versión nueva en `develop`, reabrir → el encuentro sigue; terminarlo → la versión cambia en el pie de selección.
+13. Actualización: con un encuentro guardado, publicar versión nueva en `develop`, reabrir → el encuentro sigue; terminarlo → la versión cambia en Información.
 14. Lector de pantalla (TalkBack / VoiceOver) en carta y configuración.

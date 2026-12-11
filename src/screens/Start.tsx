@@ -68,6 +68,8 @@ export function Select() {
   const active = decks.filter((d) => d.status === 'publicado')
   const future = decks.filter((d) => d.status === 'proximamente')
   const [info, setInfo] = useState<string | null>(null)
+  const [about, setAbout] = useState(false)
+  const content = useApp((s) => s.content)
 
   return (
     <main className="screen fade" style={{ gap: 24 }}>
@@ -118,11 +120,29 @@ export function Select() {
         {offline === 'ready' && <p>Listo para jugar sin conexión.</p>}
         {offline === 'preparing' && <p>Preparando todo para que puedan jugar sin conexión…</p>}
         {offline === 'failed' && <p>No pudimos preparar el modo sin conexión. Pueden jugar con internet.</p>}
-        <p>Sus favoritas e historial se guardan solo en este dispositivo. Si borran los datos del navegador, se pueden perder.</p>
-        <p>
-          Versión {__APP_VERSION__} · contenido provisorio
-        </p>
+        <button className="btn-text small" style={{ justifySelf: 'start', paddingLeft: 0, fontWeight: 600 }} onClick={() => setAbout(true)}>
+          Información
+        </button>
       </footer>
+      {about && (
+        <Sheet title="Información" onClose={() => setAbout(false)}>
+          <div className="stack" style={{ gap: 10 }}>
+            <p>Presentes es un universo de excusas para contarnos historias.</p>
+            <p className="muted">
+              No guardamos sus respuestas ni sus conversaciones. Sus nombres, favoritas e historial de preguntas se guardan solo
+              en este dispositivo, sin cuentas ni servidores.
+            </p>
+            <p className="muted">Si borran los datos del navegador, también se borran sus favoritas y su historial.</p>
+            <p className="small muted">
+              Versión {__APP_VERSION__} · contenido {content?.contentVersion}
+              {offline === 'ready' ? ' · disponible sin conexión' : ''}
+            </p>
+          </div>
+          <button className="btn primary" onClick={() => setAbout(false)}>
+            Cerrar
+          </button>
+        </Sheet>
+      )}
       {info && (
         <Sheet title={`${info}, muy pronto.`} onClose={() => setInfo(null)}>
           <p className="muted">Estamos preparando este mazo. Muy pronto van a poder anotarse para enterarse primero.</p>

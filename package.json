@@ -11,7 +11,9 @@
     "test": "vitest run",
     "validate": "tsx scripts/validate-content.ts",
     "typecheck": "tsc -b",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "content:import": "tsx scripts/import-content.ts",
+    "content:export": "tsx scripts/export-content.ts"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.1",
@@ -24,6 +26,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.6",

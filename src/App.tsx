@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useApp } from './store/useApp'
 import { Logo, Toasts } from './components/ui'
 import { Recover, Select, Welcome } from './screens/Start'
@@ -22,6 +22,37 @@ function OtherTab() {
   )
 }
 
+function Splash({ onDone }: { onDone: () => void }) {
+  const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  useEffect(() => {
+    const t = window.setTimeout(onDone, reduced ? 700 : 2000)
+    return () => window.clearTimeout(t)
+  }, [onDone, reduced])
+  // Versión provisoria: P → presentes. La animación definitiva está pendiente (Master §2).
+  return (
+    <main className="splash" aria-label="Presentes" onClick={onDone}>
+      <span className="splash-p" aria-hidden="true">P</span>
+      <span className="splash-logo">
+        <Logo size="lg" />
+      </span>
+    </main>
+  )
+}
+
+/** Lleva el foco al título de cada pantalla nueva, para lectores de pantalla. */
+function useFocusHeading(key: string) {
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      if (document.querySelector('[role="dialog"]')) return
+      const h = document.querySelector<HTMLElement>('main h1')
+      if (!h) return
+      h.tabIndex = -1
+      h.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(id)
+  }, [key])
+}
+
 export default function App() {
   const ready = useApp((s) => s.ready)
   const screen = useApp((s) => s.screen)
@@ -30,6 +61,9 @@ export default function App() {
   const updateReady = useApp((s) => s.updateReady)
   const session = useApp((s) => s.session)
   const saved = useApp((s) => s.saved)
+  const [splash, setSplash] = useState(true)
+  const endSplash = useCallback(() => setSplash(false), [])
+  useFocusHeading(`${splash}-${screen}-${session?.phase}-${session?.questionId}`)
 
   useEffect(() => {
     void init()
@@ -40,7 +74,7 @@ export default function App() {
     if (ready && updateReady && !session && !saved && (screen === 'welcome' || screen === 'select')) updateReady()
   }, [ready, updateReady, session, saved, screen])
 
-  if (!ready) return null
+  if (splash || !ready) return <Splash onDone={endSplash} />
   if (contentError)
     return (
       <main className="screen panel">
