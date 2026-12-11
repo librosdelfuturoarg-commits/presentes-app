@@ -1,11 +1,10 @@
 /**
  * Recepción de webhooks de Impultienda (Configuraciones → Webhooks, plan Max).
- *
- * ⚠️ A CONFIRMAR con un evento real de «Enviar prueba» (docs/ACCESO_PAGO.md §2):
- *   - nombre del header de firma y algoritmo exacto;
- *   - nombres exactos de los campos del JSON.
- * Mientras tanto: verificación estricta (token del endpoint O firma HMAC-SHA256 del cuerpo con la clave
- * del endpoint) y lectura tolerante de campos. Nada se acepta sin verificar.
+ * Especificación: https://impultienda.ar/docs/webhooks (leída el 2026-12-11).
+ *   - X-Impultienda-Signature = HMAC-SHA256 hex de "{X-Impultienda-Timestamp}.{cuerpo crudo}" con la clave de firma.
+ *   - Se rechazan timestamps de más de 5 minutos (anti-replay).
+ *   - Opcional: x-impultienda-token, si el endpoint tiene un token configurado.
+ *   - Payload: { id, event, test?, data: { order_id, order_number, status, customer.email, items[].product_id } }.
  */
 import { createHmac } from 'node:crypto'
 import { emailHash, normalizeOrder, safeEqual, type Env, type KV, type Purchase } from './core'
@@ -24,30 +23,22 @@ export interface ParsedEvent {
 type Headers = Record<string, string | undefined>
 const lower = (h: Headers) => Object.fromEntries(Object.entries(h).map(([k, v]) => [k.toLowerCase(), v ?? '']))
 
-const SIG_HEADERS = ['x-impultienda-signature', 'x-webhook-signature', 'x-signature', 'x-hub-signature-256', 'signature']
-const TOKEN_HEADERS = ['x-impultienda-token', 'x-webhook-token', 'x-token', 'authorization']
+export const MAX_SKEW_S = 300
 
 /** Verifica que el aviso venga de Impultienda. Devuelve el método que validó o null. */
-export function verifyWebhook(headers: Headers, rawBody: string, env: Env): 'firma' | 'token' | null {
+export function verifyWebhook(headers: Headers, rawBody: string, env: Env, now: Date = new Date()): 'firma' | 'token' | null {
   const h = lower(headers)
   if (env.IMPULTIENDA_WEBHOOK_SECRET) {
-    const hex = createHmac('sha256', env.IMPULTIENDA_WEBHOOK_SECRET).update(rawBody).digest('hex')
-    const b64 = createHmac('sha256', env.IMPULTIENDA_WEBHOOK_SECRET).update(rawBody).digest('base64')
-    for (const name of SIG_HEADERS) {
-      const raw = h[name]
-      if (!raw) continue
-      // admite «sha256=…», «v1=…» o la firma sola; también varias partes separadas por coma
-      for (const part of raw.split(',')) {
-        const sig = part.trim().replace(/^(sha256|v1)=/i, '')
-        if (safeEqual(sig, hex) || safeEqual(sig, b64)) return 'firma'
-      }
+    const sig = (h['x-impultienda-signature'] ?? '').trim()
+    const ts = (h['x-impultienda-timestamp'] ?? '').trim()
+    if (sig && /^\d+$/.test(ts) && Math.abs(now.getTime() / 1000 - Number(ts)) <= MAX_SKEW_S) {
+      const expected = createHmac('sha256', env.IMPULTIENDA_WEBHOOK_SECRET).update(`${ts}.${rawBody}`).digest('hex')
+      if (safeEqual(sig.toLowerCase(), expected)) return 'firma'
     }
   }
   if (env.IMPULTIENDA_WEBHOOK_TOKEN) {
-    for (const name of TOKEN_HEADERS) {
-      const raw = (h[name] ?? '').replace(/^Bearer\s+/i, '').trim()
-      if (raw && safeEqual(raw, env.IMPULTIENDA_WEBHOOK_TOKEN)) return 'token'
-    }
+    const tok = (h['x-impultienda-token'] ?? '').trim()
+    if (tok && safeEqual(tok, env.IMPULTIENDA_WEBHOOK_TOKEN)) return 'token'
   }
   return null
 }
@@ -101,7 +92,7 @@ export async function handleWebhook(
   products: ProductMap,
   now: Date,
 ): Promise<WebhookResult> {
-  if (!verifyWebhook(headers, rawBody, env)) return { status: 401, body: { ok: false, detalle: 'firma_invalida' } }
+  if (!verifyWebhook(headers, rawBody, env, now)) return { status: 401, body: { ok: false, detalle: 'firma_invalida' } }
   let json: unknown
   try {
     json = JSON.parse(rawBody)

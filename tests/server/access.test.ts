@@ -21,11 +21,23 @@ function event(type: string, over: Record<string, unknown> = {}) {
   return JSON.stringify({
     id: `evt_${type}_${Math.random()}`,
     event: type,
-    data: { order: { number: '1042', products: [{ id: 'prod-parejas', type: 'main' }] }, customer: { email: 'Sofia@Example.com ' } },
+    created_at: NOW.toISOString(),
+    data: {
+      order_id: 'd320394e-0ebd-4e77-9002-0680aba42f0e',
+      order_number: 1042,
+      status: 'approved',
+      customer: { email: 'Sofia@Example.com ', name: 'Sofía' },
+      items: [{ product_id: 'prod-parejas', name: 'Parejas', price: 15990, quantity: 1, type: 'main' }],
+      currency: 'ARS',
+    },
     ...over,
   })
 }
-const signed = (body: string) => ({ 'X-Impultienda-Signature': `sha256=${createHmac('sha256', env.IMPULTIENDA_WEBHOOK_SECRET!).update(body).digest('hex')}` })
+const TS = String(Math.floor(NOW.getTime() / 1000))
+const signed = (body: string, ts = TS) => ({
+  'X-Impultienda-Timestamp': ts,
+  'X-Impultienda-Signature': createHmac('sha256', env.IMPULTIENDA_WEBHOOK_SECRET!).update(`${ts}.${body}`).digest('hex'),
+})
 
 let kv: MemoryKV
 beforeEach(() => {
@@ -41,17 +53,28 @@ describe('webhook de Impultienda', () => {
   it('rechaza avisos sin firma ni token válidos', async () => {
     const body = event('order.approved')
     expect((await handleWebhook({}, body, env, kv, PRODUCTS, NOW)).status).toBe(401)
-    expect((await handleWebhook({ 'x-signature': 'sha256=falsa' }, body, env, kv, PRODUCTS, NOW)).status).toBe(401)
+    expect((await handleWebhook({ 'X-Impultienda-Timestamp': TS, 'X-Impultienda-Signature': 'falsa' }, body, env, kv, PRODUCTS, NOW)).status).toBe(401)
     expect(kv.data.size).toBe(0)
   })
 
-  it('acepta firma HMAC (hex o base64) o el token del endpoint', () => {
+  it('acepta la firma oficial (timestamp.cuerpo) o el token del endpoint', () => {
     const body = '{"a":1}'
-    const b64 = createHmac('sha256', env.IMPULTIENDA_WEBHOOK_SECRET!).update(body).digest('base64')
-    expect(verifyWebhook(signed(body), body, env)).toBe('firma')
-    expect(verifyWebhook({ 'x-webhook-signature': b64 }, body, env)).toBe('firma')
-    expect(verifyWebhook({ Authorization: 'Bearer tok_123' }, body, env)).toBe('token')
-    expect(verifyWebhook({ 'x-webhook-token': 'otro' }, body, env)).toBeNull()
+    expect(verifyWebhook(signed(body), body, env, NOW)).toBe('firma')
+    // firma solo sobre el cuerpo (sin timestamp): no vale
+    const soloCuerpo = createHmac('sha256', env.IMPULTIENDA_WEBHOOK_SECRET!).update(body).digest('hex')
+    expect(verifyWebhook({ 'X-Impultienda-Timestamp': TS, 'X-Impultienda-Signature': soloCuerpo }, body, env, NOW)).toBeNull()
+    // cuerpo alterado: no vale
+    expect(verifyWebhook(signed(body), '{"a":2}', env, NOW)).toBeNull()
+    expect(verifyWebhook({ 'x-impultienda-token': 'tok_123' }, body, env, NOW)).toBe('token')
+    expect(verifyWebhook({ 'x-impultienda-token': 'otro' }, body, env, NOW)).toBeNull()
+  })
+
+  it('rechaza avisos con timestamp de más de 5 minutos (anti-replay)', () => {
+    const body = '{"a":1}'
+    const viejo = String(Math.floor(NOW.getTime() / 1000) - 301)
+    expect(verifyWebhook(signed(body, viejo), body, env, NOW)).toBeNull()
+    const ok = String(Math.floor(NOW.getTime() / 1000) - 299)
+    expect(verifyWebhook(signed(body, ok), body, env, NOW)).toBe('firma')
   })
 
   it('pago confirmado registra la compra sin guardar el email en claro', async () => {
@@ -71,7 +94,7 @@ describe('webhook de Impultienda', () => {
   })
 
   it('producto no mapeado: registra la compra sin habilitar mazos', async () => {
-    const body = event('order.approved', { data: { order: { number: '77', products: [{ id: 'otro' }] }, customer: { email: 'a@b.com' } } })
+    const body = event('order.approved', { data: { order_number: 77, items: [{ product_id: 'otro', type: 'main' }], customer: { email: 'a@b.com' } } })
     const r = await handleWebhook(signed(body), body, env, kv, PRODUCTS, NOW)
     expect(r.body.detalle).toBe('compra_sin_mazos_mapeados')
   })
@@ -168,9 +191,9 @@ describe('mazo y revalidación', () => {
   })
 
   it('un reembolso que llega antes que la compra impide activarla después', async () => {
-    const refund = event('order.refunded', { data: { order: { number: '555' }, customer: { email: 'a@b.com' } } })
+    const refund = event('order.refunded', { data: { order_number: 555, items: [{ product_id: 'prod-parejas' }], customer: { email: 'a@b.com' } } })
     await handleWebhook(signed(refund), refund, env, kv, PRODUCTS, NOW)
-    const approved = event('order.approved', { data: { order: { number: '555', products: [{ id: 'prod-parejas' }] }, customer: { email: 'a@b.com' } } })
+    const approved = event('order.approved', { data: { order_number: 555, items: [{ product_id: 'prod-parejas' }], customer: { email: 'a@b.com' } } })
     await handleWebhook(signed(approved), approved, env, kv, PRODUCTS, NOW)
     const r = await handleActivate({ email: 'a@b.com', pedido: '555', dispositivo: DEV1 }, 'ip', env, kv, NOW)
     expect(r.body).toEqual({ ok: false, error: 'revocada' })

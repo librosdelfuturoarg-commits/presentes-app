@@ -1,5 +1,9 @@
 # Changelog
 
+## Producción — 2026-12-11
+- Webhook de Impultienda según la documentación oficial: firma HMAC-SHA256 hex de «timestamp.cuerpo» (headers X-Impultienda-Signature y X-Impultienda-Timestamp), anti-replay de 5 minutos, token opcional en x-impultienda-token. Payload real: `data.order_number`, `data.customer.email`, `data.items[].product_id`.
+- Secretos leídos con `Netlify.env`; si falta una variable, la respuesta dice cuál (nunca su valor).
+
 ## Rama feature/acceso-pago — fase 2: app — 2026-12-11 (no integrada)
 - El build público ya no trae el mazo pago: solo la muestra gratis (5 preguntas de Descubrir + 3 reflexiones). `npm run check:bundle` lo verifica en cada build de Netlify y en CI (AT-85).
 - Muestra elegida por Claude a pedido de Alexis (`content/parejas/muestra.json`): PAR-000001, 000002, 000005, 000008, 000009 · PAR-C-000002, 000003, 000006. Se regenera con `npm run content:sample` y la valida `npm run validate`.
