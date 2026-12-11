@@ -1,6 +1,6 @@
 # PRESENTES — Acceso pago: plan comercial mínimo y diseño técnico
 
-Versión documental 0.1 · 11/12/2026 · **Estado: propuesta para aprobación** · Complementa al Master 1.1 (AT-79 a AT-92).
+Versión documental 1.0 · 11/12/2026 · **Estado: aprobado por Alexis (11/12/2026)** · Complementa al Master 1.1 (AT-79 a AT-92).
 
 Este documento no se implementa en la 0.1.0 que prueban las parejas. Se desarrolla en una rama aparte y entra recién con aprobación explícita, junto con la actualización del Master a 1.2.
 
