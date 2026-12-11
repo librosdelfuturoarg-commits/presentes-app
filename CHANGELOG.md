@@ -1,5 +1,8 @@
 # Changelog
 
+## Documentos — 2026-12-11
+- PRESENTES_MASTER.md 1.0 → 1.1: incorpora las 8 decisiones aprobadas (ver su sección «Cambios 1.0 → 1.1»).
+
 ## 0.1.0-mvp.7 — contenido 0.1.0-rc1 — 2026-12-11
 - Contenido candidato (ChatGPT): 30 preguntas (10 por nivel) y 10 reflexiones, importado con `--reemplazar-provisorio` (IDs PAR-000001… y PAR-C-000001…). Pendiente revisión editorial (Gemini).
 - Cierre: tamaño de la reflexión adaptado al largo y al ancho; botones en una línea en pantallas de 320 px.

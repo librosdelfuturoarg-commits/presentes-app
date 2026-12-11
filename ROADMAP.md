@@ -1,7 +1,7 @@
 # Roadmap
 
 ## Para cerrar 0.1
-- [ ] Contenido definitivo 30 + 10 (ChatGPT/Alex): planillas en `content/plantillas/` (ver LEEME.md).
+- [x] Contenido candidato 0.1.0-rc1 cargado (ChatGPT). Pendiente: revisión editorial (Gemini) y aprobación → 0.1.0.
 - [ ] Logo e isotipo SVG definitivos; iconos PWA definitivos (hoy: P amarilla provisoria).
 - [ ] Cotejar cada pantalla con las referencias originales.
 - [ ] Decisiones de diseño: contraste transición, azul exacto del cierre (hoy #17205A), splash.
@@ -18,7 +18,7 @@
 6. Bordes de controles en #8C8882 (gris cálido oscurecido, WCAG 1.4.11); tarjetas decorativas en #C8C3BA.
 7. Lista de espera y feedback con Netlify Forms (servicio online separado; nunca datos del juego).
 
-**Pendiente de actualizar en PRESENTES_MASTER.md** (lo mantiene producto): decisiones 2, 3, 5, 6 y 7.
+Incorporadas en PRESENTES_MASTER.md versión 1.1 (2026-12-11).
 
 ## Riesgos conocidos
 - Netlify «Team protection» bloquea el service worker (el navegador lo descarga sin la cookie de sesión → 401): con la protección activa no hay offline ni instalación. Para probar PWA y para las parejas de prueba, el sitio de pruebas tiene que estar sin protección.
