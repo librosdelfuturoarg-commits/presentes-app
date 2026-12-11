@@ -1,6 +1,6 @@
 {
   "deckId": "parejas-soft",
-  "contentVersion": "0.1.0-rc1",
+  "contentVersion": "0.1.0-rc2",
   "questions": [
     {
       "id": "PAR-000001",
@@ -188,7 +188,7 @@
       "id": "PAR-000014",
       "deckId": "parejas-soft",
       "levelId": "acercarnos",
-      "text": "¿Qué anécdota nuestra contarías para explicar cómo somos cuando estamos juntos?",
+      "text": "¿Qué anécdota nuestra contarías para explicar cómo somos en pareja?",
       "tags": [
         "historias",
         "identidad"
@@ -196,7 +196,7 @@
       "type": "pregunta",
       "status": "activa",
       "language": "es-AR",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "PAR-000015",
@@ -342,7 +342,7 @@
       "id": "PAR-000025",
       "deckId": "parejas-soft",
       "levelId": "profundizar",
-      "text": "¿Qué miedo te gustaría que ocupara menos espacio en tus decisiones?",
+      "text": "¿Qué miedo te gustaría que ocupe menos espacio en tus decisiones?",
       "tags": [
         "miedos",
         "decisiones"
@@ -350,7 +350,7 @@
       "type": "pregunta",
       "status": "activa",
       "language": "es-AR",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "PAR-000026",

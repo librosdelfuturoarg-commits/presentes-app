@@ -1,5 +1,8 @@
 # Changelog
 
+## Contenido 0.1.0-rc2 — 2026-12-11
+- Revisión editorial (Gemini), correcciones menores con mismo ID y revisión +1: PAR-000014 («en pareja», neutro en género), PAR-000025 («ocupe», rioplatense), PAR-C-000005 («rato compartido», neutro en género).
+
 ## 0.1.0-mvp.9 — 2026-12-11
 - Feedback: aviso de privacidad junto al comentario libre (Plan de pruebas §7).
 - docs/PLAN_DE_PRUEBAS.md (versión 1.0, ChatGPT).

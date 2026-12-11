@@ -1,6 +1,6 @@
 {
   "deckId": "parejas-soft",
-  "contentVersion": "0.1.0-rc1",
+  "contentVersion": "0.1.0-rc2",
   "closing": [
     {
       "id": "PAR-C-000001",
@@ -33,9 +33,9 @@
     {
       "id": "PAR-C-000005",
       "deckId": "parejas-soft",
-      "text": "Compartan qué fue lo que más disfrutaron de este rato juntos.",
+      "text": "Compartan qué fue lo que más disfrutaron de este rato compartido.",
       "status": "activa",
-      "revision": 1
+      "revision": 2
     },
     {
       "id": "PAR-C-000006",
