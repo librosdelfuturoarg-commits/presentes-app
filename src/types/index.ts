@@ -41,6 +41,8 @@ export interface Deck {
   modes: ModeType[]
   language: string
   waitlistUrl: string | null
+  buyUrl?: string | null
+  supportEmail?: string | null
 }
 
 export interface DeckContent {
@@ -48,6 +50,8 @@ export interface DeckContent {
   contentVersion: string
   questions: Question[]
   closing: ClosingPhrase[]
+  /** true = muestra gratis (sin acceso pago activado en este dispositivo). */
+  sample?: boolean
 }
 
 export type ModeType = 'fijo' | 'progresivo' | 'aleatorio' | 'manual'

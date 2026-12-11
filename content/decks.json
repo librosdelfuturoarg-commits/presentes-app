@@ -13,7 +13,9 @@
       "language": "es-AR",
       "questions": "parejas/questions.json",
       "closing": "parejas/closing.json",
-      "waitlistUrl": null
+      "waitlistUrl": null,
+      "buyUrl": null,
+      "supportEmail": null
     },
     { "id": "familia", "name": "Familia", "subtitle": "con niñas y niños", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null },
     { "id": "mama-papa", "name": "Mamá y Papá", "subtitle": "", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null },

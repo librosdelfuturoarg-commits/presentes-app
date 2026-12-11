@@ -1,0 +1,5 @@
+{
+  "_nota": "PROVISORIA (Claude, 2026-12-11): selección de la muestra gratis hasta que Alexis elija la definitiva. Solo IDs; el texto sale de questions.json / closing.json.",
+  "questionIds": ["PAR-000001", "PAR-000002", "PAR-000005", "PAR-000008", "PAR-000009"],
+  "closingIds": ["PAR-C-000002", "PAR-C-000004", "PAR-C-000006"]
+}

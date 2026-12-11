@@ -1,9 +1,18 @@
 # Changelog
 
+## Rama feature/acceso-pago — fase 2: app — 2026-12-11 (no integrada)
+- El build público ya no trae el mazo pago: solo la muestra gratis (5 preguntas de Descubrir + 3 reflexiones). `npm run check:bundle` lo verifica en cada build de Netlify y en CI (AT-85).
+- Muestra PROVISORIA (`content/parejas/muestra.json`): PAR-000001, 000002, 000005, 000008, 000009 · PAR-C-000002, 000004, 000006. Se regenera con `npm run content:sample` y la valida `npm run validate`.
+- Pantalla «Activar» (email de la compra + número de pedido); enlace directo `#activar`; botón «Ya lo compré: activar» en la tarjeta del mazo.
+- Al terminar la muestra: «Quiero el mazo completo» → cierre → Activar.
+- El mazo activado se guarda en el dispositivo y funciona sin conexión; se revalida cada 7 días con conexión y sin encuentro en curso. Si la compra fue reembolsada o anulada, vuelve a la muestra y lo avisa.
+- Info del mazo muestra el pedido activado. `buyUrl` y `supportEmail` del mazo quedan vacíos hasta tener la tienda.
+- Pruebas: 71 unitarias; E2E nuevas de muestra, activación, errores, sin conexión, revocación y accesibilidad (servidor simulado) en los tres navegadores.
+
 ## Rama feature/acceso-pago — fase 1: servidor — 2026-12-11 (no integrada)
 - Netlify Functions: `/api/impultienda` (webhook: pago confirmado, reembolso, contracargo; verificación de firma HMAC o token; idempotente), `/api/activar` (email + pedido → token; máx. 2 dispositivos; límite de intentos), `/api/mazo` (contenido pago con token y compra activa), `/api/estado` (revalidación).
 - Netlify Blobs con lectura consistente; email guardado solo como hash con clave secreta.
-- Contenido pago solo dentro de la función `/api/mazo` (la app todavía lo incluye: se quita en la fase 2).
+- Contenido pago solo dentro de la función `/api/mazo`.
 - 17 pruebas del servidor; tipos del servidor verificados en `npm run typecheck`.
 - Pendiente: confirmar formato exacto de la firma con un evento real de «Enviar prueba».
 - Guía para Alexis: docs/ACCESO_PAGO_CONFIGURACION.md.

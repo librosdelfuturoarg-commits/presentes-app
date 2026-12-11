@@ -1,0 +1,113 @@
+import { expect, mockApi, seedAccess, test } from './fixtures'
+
+test.use({ fullDeck: false })
+
+const DAY = 24 * 60 * 60 * 1000
+
+test('sin compra: muestra gratis de 5 preguntas y, al terminarla, lleva a activar', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await expect(page.getByText('Muestra gratis', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: /Probar gratis/ }).click()
+  await expect(page.getByText(/Muestra gratis: 5 preguntas/)).toBeVisible()
+  await expect(page.getByRole('radio', { name: /Aleatorio/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Comenzar encuentro' }).click()
+  for (let i = 0; i < 5; i++) {
+    await page.getByRole('button', { name: /Continuar/ }).click()
+    await expect(page.getByRole('button', { name: 'Siguiente pregunta' })).toBeEnabled({ timeout: 4000 })
+    await page.getByRole('button', { name: 'Siguiente pregunta' }).click()
+  }
+  await expect(page.getByText('Jugaron las 5 preguntas de la muestra.')).toBeVisible()
+  await page.getByRole('button', { name: 'Quiero el mazo completo' }).click()
+  await expect(page.getByText('Siempre hay algo más por descubrir.')).toBeVisible()
+  await page.getByRole('button', { name: 'Hasta el próximo encuentro' }).click()
+  await expect(page.getByRole('heading', { name: 'Activen su mazo.' })).toBeVisible()
+})
+
+test('activar con email y pedido descarga el mazo completo y queda guardado', async ({ page }) => {
+  await page.goto('/#activar')
+  await expect(page.getByRole('heading', { name: 'Activen su mazo.' })).toBeVisible()
+  await page.getByLabel('Email de la compra').fill('sofia@example.com')
+  await page.getByLabel('Número de pedido').fill('#1042')
+  await page.getByRole('button', { name: 'Activar' }).click()
+  await expect(page.getByRole('heading', { name: '¡Listo!' })).toBeVisible()
+  await page.getByRole('button', { name: 'Jugar' }).click()
+  await expect(page.getByRole('radio', { name: /Aleatorio/ })).toBeVisible() // mazo completo: cuatro modos
+  // tras recargar sigue activado (y sin conexión no hace falta el servidor)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await expect(page.getByText('Disponible', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Información' }).click()
+  await expect(page.getByText(/Mazo completo activado en este dispositivo \(pedido 1042\)/)).toBeVisible()
+})
+
+for (const [error, text] of [
+  ['no_encontrada', 'No encontramos una compra con esos datos.'],
+  ['limite_dispositivos', 'Esta compra ya se activó en 2 dispositivos.'],
+  ['revocada', 'Esta compra fue reembolsada o anulada'],
+  ['demasiados_intentos', 'Hubo demasiados intentos.'],
+] as const) {
+  test(`error al activar: ${error}`, async ({ page, context }) => {
+    await context.unrouteAll()
+    await mockApi(context, { activar: { status: 403, body: { ok: false, error } } })
+    await page.goto('/#activar')
+    await page.getByLabel('Email de la compra').fill('sofia@example.com')
+    await page.getByLabel('Número de pedido').fill('1042')
+    await page.getByRole('button', { name: 'Activar' }).click()
+    await expect(page.getByText(text, { exact: false })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Activen su mazo.' })).toBeVisible()
+  })
+}
+
+test('sin conexión, activar lo informa sin intentar', async ({ page, context }) => {
+  await page.goto('/#activar')
+  await page.getByLabel('Email de la compra').fill('sofia@example.com')
+  await page.getByLabel('Número de pedido').fill('1042')
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'Activar' }).click()
+  await expect(page.getByText('Para activar necesitan conexión a internet.')).toBeVisible()
+  await context.setOffline(false)
+})
+
+test('revalidación: si la compra se reembolsó, vuelve a la muestra y lo avisa', async ({ page, context }) => {
+  await context.unrouteAll()
+  await mockApi(context, { estado: { status: 200, body: { ok: true, activa: false, mazos: [] } } })
+  await seedAccess(context, Date.now() - 8 * DAY)
+  await page.goto('/')
+  await expect(page.getByText('El acceso al mazo completo ya no está activo en este dispositivo.')).toBeVisible({ timeout: 8000 })
+  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await expect(page.getByRole('button', { name: /Probar gratis/ })).toBeVisible()
+})
+
+test('revalidación: dentro de los 7 días no consulta al servidor', async ({ page, context }) => {
+  let calls = 0
+  await context.unrouteAll()
+  await mockApi(context)
+  await context.route('**/api/estado', (r) => {
+    calls++
+    return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"activa":false,"mazos":[]}' })
+  })
+  await seedAccess(context, Date.now() - 2 * DAY)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await expect(page.getByText('Disponible', { exact: true })).toBeVisible()
+  expect(calls).toBe(0)
+})
+
+test('accesibilidad WCAG AA: activar y muestra', async ({ page }) => {
+  const { default: AxeBuilder } = await import('@axe-core/playwright')
+  const audit = async () => {
+    await page.waitForTimeout(600)
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('.logo').analyze()
+    expect(r.violations.map((v) => v.id)).toEqual([])
+  }
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await audit() // selección en modo muestra
+  await page.getByRole('button', { name: /Probar gratis/ }).click()
+  await audit() // configuración de la muestra
+  await page.getByRole('button', { name: 'Volver' }).click()
+  await page.getByRole('button', { name: /Ya lo compré/ }).click()
+  await page.getByRole('button', { name: 'Activar' }).click()
+  await audit() // activar con mensaje de error visible
+})

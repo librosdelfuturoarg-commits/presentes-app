@@ -32,6 +32,8 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Sin contenido pago en el build público (AT-85)
+        run: npm run check:bundle
       - name: Navegador para E2E
         run: npx playwright install --with-deps chromium webkit firefox
       - name: E2E (Playwright)

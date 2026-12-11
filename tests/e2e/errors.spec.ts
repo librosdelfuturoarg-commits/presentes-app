@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 async function startGame(page: Page) {
   await page.goto('/')
@@ -50,8 +50,8 @@ test.describe('almacenamiento', () => {
     await page.goto('/')
     await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
     await expect(page.getByText('Este navegador no nos deja guardar datos.', { exact: false })).toBeVisible()
-    await page.getByRole('button', { name: 'Jugar' }).click()
-    await page.getByRole('radio', { name: /Aleatorio/ }).click()
+    // Sin almacenamiento no hay mazo descargado: se juega la muestra gratis (sin elegir modo).
+    await page.getByRole('button', { name: /Probar gratis/ }).click()
     await page.getByRole('button', { name: 'Comenzar encuentro' }).click()
     await page.getByRole('button', { name: /Continuar/ }).click()
     await expect(page.locator('h1.question')).not.toBeEmpty()

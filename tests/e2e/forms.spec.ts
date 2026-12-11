@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 /** Intercepta solo los POST a Netlify Forms y devuelve los cuerpos enviados. */
 async function captureForms(page: Page, status = 200) {

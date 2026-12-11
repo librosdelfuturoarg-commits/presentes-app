@@ -1,5 +1,5 @@
 [build]
-  command = "npm run validate && npm run build"
+  command = "npm run validate && npm run build && npm run check:bundle"
   publish = "dist"
 
 [functions]

@@ -71,6 +71,8 @@ export function Select() {
   const [info, setInfo] = useState<{ id: string; name: string } | null>(null)
   const [about, setAbout] = useState(false)
   const content = useApp((s) => s.content)
+  const access = useApp((s) => s.access)
+  const isSample = !!content?.sample
 
   return (
     <main className="screen fade" style={{ gap: 24 }}>
@@ -84,12 +86,28 @@ export function Select() {
       <div className="stack">
         {active.map((d) => (
           <section key={d.id} className="deck active">
-            <span className="tag">Disponible</span>
+            <span className="tag">{isSample ? 'Muestra gratis' : 'Disponible'}</span>
             <h2 className="name">{d.name}</h2>
             {d.description && <p>{d.description}</p>}
-            <button className="btn yellow" onClick={() => go('config')}>
-              Jugar
-            </button>
+            {isSample ? (
+              <>
+                <button className="btn yellow" onClick={() => go('config')}>
+                  Probar gratis · 5 preguntas
+                </button>
+                {d.buyUrl && (
+                  <a className="btn outline" style={{ borderColor: 'var(--cream)', color: 'var(--cream)', textDecoration: 'none' }} href={d.buyUrl} target="_blank" rel="noopener">
+                    Comprar el mazo completo
+                  </a>
+                )}
+                <button className="btn-text" style={{ color: 'var(--cream)' }} onClick={() => go('activar')}>
+                  Ya lo compré: activar
+                </button>
+              </>
+            ) : (
+              <button className="btn yellow" onClick={() => go('config')}>
+                Jugar
+              </button>
+            )}
           </section>
         ))}
       </div>
@@ -134,6 +152,9 @@ export function Select() {
               en este dispositivo, sin cuentas ni servidores.
             </p>
             <p className="muted">Si borran los datos del navegador, también se borran sus favoritas y su historial.</p>
+            <p className="muted">
+              {access ? `Mazo completo activado en este dispositivo (pedido ${access.pedido}).` : 'En este dispositivo está la muestra gratis.'}
+            </p>
             <p className="small muted">
               Versión {__APP_VERSION__} · contenido {content?.contentVersion}
               {offline === 'ready' ? ' · disponible sin conexión' : ''}

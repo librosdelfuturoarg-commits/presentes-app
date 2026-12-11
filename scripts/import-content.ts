@@ -10,6 +10,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { importClosing, importQuestions } from './lib/importer'
 import { loadDecks, validateDeckContent } from '../src/services/content'
+import { buildSample } from './build-sample'
 
 const args = process.argv.slice(2)
 const arg = (k: string) => {
@@ -98,4 +99,11 @@ if (!String(version).includes('provisorio')) {
 writeFileSync(QP, JSON.stringify(qFile, null, 2) + '\n')
 writeFileSync(CP, JSON.stringify(cFile, null, 2) + '\n')
 writeFileSync(IDS, JSON.stringify(ids, null, 2) + '\n')
+try {
+  writeFileSync('content/parejas/sample.generated.json', JSON.stringify(buildSample(), null, 2) + '\n')
+  console.log('Muestra gratis regenerada.')
+} catch (e) {
+  console.error('ATENCIÓN: la muestra gratis usa una pregunta que ya no está activa: ' + (e as Error).message)
+  process.exitCode = 1
+}
 console.log(`\nListo: contenido ${version} escrito.`)

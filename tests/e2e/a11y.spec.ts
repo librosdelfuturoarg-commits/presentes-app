@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 // Excepción documentada: contraste blanco/amarillo de la transición, pendiente de aprobación de diseño.
 // Logotipos: exentos de contraste según WCAG 1.4.3.

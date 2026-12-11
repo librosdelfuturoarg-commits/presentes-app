@@ -264,9 +264,22 @@ function FinishLink() {
   )
 }
 
+function SampleDone() {
+  const unlock = useApp((s) => s.unlockFromSample)
+  return (
+    <Panel title="Jugaron las 5 preguntas de la muestra." text="El mazo completo tiene 30 preguntas en tres niveles para seguir descubriéndose.">
+      <button className="btn primary" onClick={() => void unlock()}>
+        Quiero el mazo completo
+      </button>
+      <FinishLink />
+    </Panel>
+  )
+}
+
 function LevelExhausted({ session }: { session: SessionState }) {
   const dispatch = useApp((s) => s.dispatch)
   const content = useApp((s) => s.content)!
+  if (content.sample) return <SampleDone />
   const level = session.exhaustedLevel as LevelId
   const empty = !content.questions.some((q) => q.levelId === level)
   const others = availableLevels(session, ctxFor()).filter((l) => l !== level)

@@ -9,12 +9,14 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "validate": "tsx scripts/validate-content.ts",
+    "validate": "tsx scripts/validate-content.ts && tsx scripts/build-sample.ts --check",
     "typecheck": "tsc -b",
     "e2e": "playwright test",
     "content:import": "tsx scripts/import-content.ts",
     "content:export": "tsx scripts/export-content.ts",
-    "feedback:informe": "tsx scripts/feedback-report.ts"
+    "feedback:informe": "tsx scripts/feedback-report.ts",
+    "content:sample": "tsx scripts/build-sample.ts",
+    "check:bundle": "tsx scripts/check-public-bundle.ts"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.1",

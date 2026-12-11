@@ -1,0 +1,100 @@
+{
+  "deckId": "parejas-soft",
+  "contentVersion": "0.1.0",
+  "sample": true,
+  "questions": [
+    {
+      "id": "PAR-000001",
+      "deckId": "parejas-soft",
+      "levelId": "descubrir",
+      "text": "¿Qué pequeña travesura de tu infancia todavía te causa gracia?",
+      "tags": [
+        "infancia",
+        "humor"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000002",
+      "deckId": "parejas-soft",
+      "levelId": "descubrir",
+      "text": "¿Qué aroma tiene el poder de teletransportarte a un momento de tu vida?",
+      "tags": [
+        "sentidos",
+        "recuerdos"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000005",
+      "deckId": "parejas-soft",
+      "levelId": "descubrir",
+      "text": "¿Qué objeto cotidiano de tu casa tiene una historia que vale la pena contar?",
+      "tags": [
+        "objetos",
+        "historias"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000008",
+      "deckId": "parejas-soft",
+      "levelId": "descubrir",
+      "text": "¿Qué canción podría formar parte de la banda sonora de una etapa de tu vida?",
+      "tags": [
+        "música",
+        "recuerdos"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    },
+    {
+      "id": "PAR-000009",
+      "deckId": "parejas-soft",
+      "levelId": "descubrir",
+      "text": "¿Cómo sería un día perfecto en el que no tuvieras ninguna obligación?",
+      "tags": [
+        "tiempo libre",
+        "bienestar"
+      ],
+      "type": "pregunta",
+      "status": "activa",
+      "language": "es-AR",
+      "revision": 1
+    }
+  ],
+  "closing": [
+    {
+      "id": "PAR-C-000002",
+      "deckId": "parejas-soft",
+      "text": "Elijan algo que descubrieron hoy y que les gustaría seguir conversando en otro momento.",
+      "status": "activa",
+      "revision": 1
+    },
+    {
+      "id": "PAR-C-000004",
+      "deckId": "parejas-soft",
+      "text": "Antes de seguir con el día, regálense unos minutos más sin ninguna pregunta que responder.",
+      "status": "activa",
+      "revision": 1
+    },
+    {
+      "id": "PAR-C-000006",
+      "deckId": "parejas-soft",
+      "text": "Elijan un pequeño plan que haya surgido de esta conversación y encuentren un momento para hacerlo.",
+      "status": "activa",
+      "revision": 1
+    }
+  ]
+}

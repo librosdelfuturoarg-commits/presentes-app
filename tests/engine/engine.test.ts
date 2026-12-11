@@ -8,7 +8,8 @@ import {
   type SessionState,
 } from '../../src/engine/engine'
 import type { ClosingPhrase, LevelId, ModeConfig, Question } from '../../src/types'
-import { loadDeckContent } from '../../src/services/content'
+import { loadSampleContent } from '../../src/services/content'
+import { fullContent } from '../fullContent'
 import { normalizeNames } from '../../src/utils/names'
 
 const LEVELS: LevelId[] = ['descubrir', 'acercarnos', 'profundizar']
@@ -92,10 +93,21 @@ class Harness {
 
 describe('contenido', () => {
   it('el contenido provisorio valida con 30 preguntas y 10 reflexiones', () => {
-    const c = loadDeckContent('parejas-soft')
+    const c = fullContent()
     expect(c.questions).toHaveLength(30)
     expect(c.closing).toHaveLength(10)
     for (const l of LEVELS) expect(c.questions.filter((x) => x.levelId === l)).toHaveLength(10)
+  })
+})
+
+describe('muestra gratis', () => {
+  it('trae 5 preguntas de Descubrir y un solo nivel', () => {
+    const s = loadSampleContent('parejas-soft')
+    expect(s.sample).toBe(true)
+    expect(s.deck.levels).toEqual(['descubrir'])
+    expect(s.questions).toHaveLength(5)
+    expect(s.questions.every((q) => q.levelId === 'descubrir')).toBe(true)
+    expect(s.closing.length).toBeGreaterThan(0)
   })
 })
 
