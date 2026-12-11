@@ -71,16 +71,25 @@ test.describe('almacenamiento', () => {
         }
       }
     })
-    await startGame(page)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+    await page.getByRole('button', { name: 'Jugar' }).click()
+    await page.getByRole('radio', { name: /Aleatorio/ }).click()
     await page.evaluate(() => ((window as unknown as { __failWrites: boolean }).__failWrites = true))
+    await page.getByRole('button', { name: 'Comenzar encuentro' }).click()
+    // 1) Primera falla al guardar el encuentro: se avisa una vez.
+    await expect(page.getByText('No pudimos guardar el encuentro.', { exact: false })).toBeVisible()
+    await page.getByRole('button', { name: /Continuar/ }).click()
+    // 2) La favorita avisa siempre y el corazón no queda activo.
     await page.getByRole('button', { name: 'Guardar en favoritas' }).click()
     await expect(page.getByText('No pudimos guardar la favorita. Prueben de nuevo.')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Guardar en favoritas' })).toBeVisible() // corazón NO activo
+    await expect(page.getByRole('button', { name: 'Guardar en favoritas' })).toBeVisible()
+    // 3) Se sigue jugando y el aviso de progreso no se repite en cada acción.
     await expect(page.getByRole('button', { name: 'Siguiente pregunta' })).toBeEnabled({ timeout: 4000 })
     await page.getByRole('button', { name: 'Siguiente pregunta' }).click()
-    await expect(page.getByText('No pudimos guardar el progreso.', { exact: false })).toBeVisible()
     await page.getByRole('button', { name: /Continuar/ }).click()
     await expect(page.locator('h1.question')).not.toBeEmpty()
+    await expect(page.getByText('No pudimos guardar el progreso.', { exact: false })).toHaveCount(0)
   })
 
   for (const [name, code] of [

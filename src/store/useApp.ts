@@ -68,6 +68,7 @@ interface AppState {
 }
 
 let toastTimer: number | undefined
+let writeWarned = false
 let undoTimer: number | undefined
 
 function engineCtx(s: Pick<AppState, 'content' | 'shown' | 'closingUsed'>, now: number): EngineContext {
@@ -128,7 +129,7 @@ export function isSessionUsable(s: unknown, content: DeckContent): s is SessionS
 
 export const useApp = create<AppState>((set, get) => {
   /** Toda escritura pasa por acá: si otra pestaña tomó el control, esta se bloquea. */
-  async function safeWrite(fn: () => Promise<void>, failMsg: string | null): Promise<boolean> {
+  async function safeWrite(fn: () => Promise<void>, failMsg: string | null, warnOnce = false): Promise<boolean> {
     if (!get().storageOk) return false
     try {
       await fn()
@@ -138,7 +139,11 @@ export const useApp = create<AppState>((set, get) => {
         set({ screen: 'otherTab' })
         return false
       }
-      if (failMsg) get().showToast(failMsg)
+      // Se sigue jugando en memoria; se avisa una sola vez para no repetir el mensaje en cada acción (AT-49).
+      if (failMsg && !(warnOnce && writeWarned)) {
+        if (warnOnce) writeWarned = true
+        get().showToast(failMsg)
+      }
       return false
     }
   }
@@ -263,7 +268,7 @@ export const useApp = create<AppState>((set, get) => {
       await safeWrite(async () => {
         await setSetting(TAB_ID, 'names', trimmed)
         await commit(TAB_ID, session, [], now)
-      }, 'No pudimos guardar el encuentro. Pueden jugar igual, pero si cierran la app se puede perder.')
+      }, 'No pudimos guardar el encuentro. Pueden jugar igual, pero si cierran la app se puede perder.', true)
     },
 
     async dispatch(action) {
@@ -278,6 +283,7 @@ export const useApp = create<AppState>((set, get) => {
       await safeWrite(
         () => commit(TAB_ID, ended ? null : result.state, result.effects, now),
         'No pudimos guardar el progreso. Pueden seguir jugando, pero si cierran la app se puede perder.',
+        true,
       )
       set({ busy: false })
       return true
@@ -286,8 +292,13 @@ export const useApp = create<AppState>((set, get) => {
     resumeSaved() {
       const saved = get().saved
       if (!saved) return
-      set({ session: saved, saved: null, screen: 'game' })
-      void get().dispatch({ type: 'resume' })
+      const s = get()
+      const now = Date.now()
+      // Se aplica en el acto (sin bloquear la interfaz) y se guarda en segundo plano.
+      const r = s.content ? reduce(saved, { type: 'resume' }, engineCtx(s, now)) : null
+      const session = r?.state ?? saved
+      set({ session, saved: null, screen: 'game' })
+      void safeWrite(() => commit(TAB_ID, session, [], now), null)
     },
 
     async discardSaved() {

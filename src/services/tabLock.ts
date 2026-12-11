@@ -77,7 +77,12 @@ export async function acquireOwnership(steal = false): Promise<boolean> {
 }
 
 if (typeof window !== 'undefined') {
-  window.addEventListener('pagehide', () => {
+  window.addEventListener('pagehide', (e) => {
+    // Si la página queda en la caché del navegador (persisted), conserva la propiedad: al volver sigue latiendo.
+    // Solo se libera en un cierre real; si el evento no llega, el latido vencido (OWNER_STALE_MS) la libera igual.
+    if (e.persisted) return
+    owned = false
+    window.clearInterval(beatTimer)
     void releaseOwner(TAB_ID).catch(() => {})
   })
 }

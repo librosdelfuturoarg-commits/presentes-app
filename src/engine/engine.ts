@@ -275,7 +275,7 @@ export function reduce(prev: SessionState, action: Action, ctx: EngineContext): 
 
     case 'selectLevel': {
       if (state.mode.type !== 'manual') return reject()
-      if (!['transition', 'question'].includes(state.phase)) return reject()
+      if (state.phase !== 'question') return reject()
       state.pendingLevel = action.level
       return ok()
     }

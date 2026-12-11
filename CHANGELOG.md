@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.0-mvp.8 — 2026-12-11 — correcciones de la auditoría de Gemini
+- Pestañas: al pasar a la caché del navegador (pagehide persisted) ya no se libera la propiedad; evita que el propio usuario quede bloqueado al volver en móviles.
+- Manual: el selector de nivel deshabilita niveles sin preguntas y avisa cuando un nivel ya se jugó entero.
+- Retomar: se aplica en el acto, sin bloquear toques inmediatos; se guarda en segundo plano.
+- Indicador offline: ya no queda en «Preparando…» tras una recarga forzada con el service worker activo.
+- Falla de guardado: se avisa una sola vez por sesión (las favoritas avisan siempre).
+- Motor: el cambio de nivel solo se acepta con la pregunta en pantalla.
+- Accesibilidad: «Siguiente pregunta» bloqueado anuncia «Disponible en unos segundos».
+- Pruebas: 48 unitarias + 57 E2E (19 × 3 navegadores).
+
 ## Documentos — 2026-12-11
 - PRESENTES_MASTER.md 1.0 → 1.1: incorpora las 8 decisiones aprobadas (ver su sección «Cambios 1.0 → 1.1»).
 

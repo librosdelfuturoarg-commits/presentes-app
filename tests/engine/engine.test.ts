@@ -267,6 +267,12 @@ describe('modo manual', () => {
     expect(h.level(h.state.questionId)).toBe('profundizar')
   })
 
+  it('el cambio de nivel solo se acepta con la pregunta en pantalla', () => {
+    const h = new Harness({ type: 'manual', level: 'descubrir' }, bank(5))
+    expect(h.state.phase).toBe('transition')
+    expect(h.do({ type: 'selectLevel', level: 'profundizar' }).accepted).toBe(false)
+  })
+
   it('nivel agotado permite cambiar a otro disponible', () => {
     const h = new Harness({ type: 'manual', level: 'descubrir' }, bank(1))
     h.playOne()
