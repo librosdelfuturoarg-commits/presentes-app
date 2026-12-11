@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useApp } from './store/useApp'
 import { Logo, Toasts } from './components/ui'
+import { Isotipo } from './components/Isotipo'
 import { Recover, Select, Welcome } from './screens/Start'
 import { Config } from './screens/Config'
 import { Game } from './screens/Game'
@@ -22,16 +23,22 @@ function OtherTab() {
   )
 }
 
+const SPLASH_MS = 2000
+
 function Splash({ onDone }: { onDone: () => void }) {
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  // El HTML ya pintó la P antes de cargar el JavaScript: el splash dura ~2 s desde la carga, no desde React.
+  const [remaining] = useState(() => Math.max(reduced ? 300 : 1200, (reduced ? 700 : SPLASH_MS) - performance.now()))
   useEffect(() => {
-    const t = window.setTimeout(onDone, reduced ? 700 : 2000)
+    const t = window.setTimeout(onDone, remaining)
     return () => window.clearTimeout(t)
-  }, [onDone, reduced])
+  }, [onDone, remaining])
   // Versión provisoria: P → presentes. La animación definitiva está pendiente (Master §2).
   return (
-    <main className="splash" aria-label="Presentes" onClick={onDone}>
-      <span className="splash-p" aria-hidden="true">P</span>
+    <main className="splash" aria-label="Presentes" onClick={onDone} style={{ ['--splash-ms' as string]: `${remaining}ms` }}>
+      <span className="splash-p">
+        <Isotipo />
+      </span>
       <span className="splash-logo">
         <Logo size="lg" />
       </span>

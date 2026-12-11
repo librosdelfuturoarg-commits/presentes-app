@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { z } from 'zod'
 import {
   createSession,
   reduce,
@@ -94,10 +95,34 @@ function applyEffectsToMemory(shown: Set<string>, closingUsed: Set<string>, effe
   return { shown: nextShown, closingUsed: nextClosing }
 }
 
-function isSessionUsable(s: SessionState | undefined, content: DeckContent): s is SessionState {
-  if (!s || s.schema !== 1 || s.deckId !== content.deck.id) return false
-  if (s.questionId && !content.questions.some((q) => q.id === s.questionId)) return false
-  if (s.closingId && !content.closing.some((c) => c.id === s.closingId)) return false
+const levelZ = z.enum(['descubrir', 'acercarnos', 'profundizar'])
+const perLevel = <T extends z.ZodTypeAny>(t: T) => z.object({ descubrir: t, acercarnos: t, profundizar: t })
+/** Forma mínima de un encuentro guardado: si no la cumple, se considera dañado (Master §3, errores). */
+const sessionShape = z.object({
+  schema: z.literal(1),
+  id: z.string(),
+  deckId: z.string(),
+  players: z.tuple([z.object({ id: z.string(), name: z.string() }), z.object({ id: z.string(), name: z.string() })]),
+  mode: z.object({ type: z.enum(['fijo', 'progresivo', 'aleatorio', 'manual']) }).passthrough(),
+  phase: z.enum(['transition', 'question', 'confirmFinish', 'levelExhausted', 'deckExhausted', 'progressiveComplete', 'closing', 'finished']),
+  turn: z.union([z.literal(0), z.literal(1)]),
+  questionId: z.string().nullable(),
+  currentLevel: levelZ.nullable(),
+  cycleUsed: perLevel(z.array(z.string())),
+  cycles: perLevel(z.number()),
+  fontSize: z.enum(['pequeno', 'medio', 'grande']),
+  rng: z.number(),
+}).passthrough()
+
+export function isSessionUsable(s: unknown, content: DeckContent): s is SessionState {
+  if (!sessionShape.safeParse(s).success) return false
+  const st = s as SessionState
+  if (st.deckId !== content.deck.id) return false
+  if (st.questionId && !content.questions.some((q) => q.id === st.questionId)) return false
+  if (st.closingId && !content.closing.some((c) => c.id === st.closingId)) return false
+  if (st.phase === 'question' || st.phase === 'transition') {
+    if (!st.questionId) return false
+  }
   return true
 }
 

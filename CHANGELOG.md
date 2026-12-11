@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-mvp.4 — 2026-12-11
+- Pruebas de errores (8 E2E): sin IndexedDB (modo temporal), cuota llena en pleno juego, encuentro dañado (3 variantes), compartir no soportado / con error / cancelado (y la imagen no lleva datos personales).
+- Encuentro guardado validado con Zod: un estado incompleto se descarta como dañado en vez de romper la pantalla.
+- Migraciones: ensayo v1→v2 con datos reales, pestaña vieja abierta y rollback de hosting (3 pruebas); procedimiento en docs/MIGRACIONES.md.
+- Rendimiento: splash estático en el HTML con la P real de DM Serif (primer pintado 2,1 s → 0,8 s en 4G lento). Lighthouse móvil: rendimiento 98, accesibilidad 100, buenas prácticas 100. Favicon con la P real.
+- Guías: docs/GUIA_QA.md (auditoría y formato de bugs) y docs/ENTREGABLES_DISENO_Y_CONTENIDO.md (archivos y decisiones de diseño/contenido).
+
 ## 0.1.0-mvp.3 — 2026-12-11
 - Accesibilidad: auditoría axe WCAG 2.1 AA sin violaciones en todas las pantallas (prueba E2E); bordes de controles con gris cálido oscurecido #8C8882 (3,3:1, WCAG 1.4.11); filtros de 44 px; foco al título de cada pantalla nueva para lectores de pantalla; turno de la transición como título; nivel no interactivo fuera del modo manual.
 - Splash provisorio P → presentes (2 s; 0,7 s con movimiento reducido; se saltea con un toque).

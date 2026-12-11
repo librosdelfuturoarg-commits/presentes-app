@@ -295,9 +295,10 @@ button:disabled { cursor: default; }
 /* ---------- Splash (provisorio) ---------- */
 .splash { min-height: 100dvh; display: grid; place-items: center; background: var(--cream); }
 .splash > * { grid-area: 1 / 1; }
-.splash-p { font-family: var(--serif); font-size: 140px; line-height: 1; color: var(--yellow); animation: splash-p 2s ease forwards; }
-.splash-logo { opacity: 0; animation: splash-logo 2s ease forwards; }
-@keyframes splash-p { 0% { opacity: 0; transform: scale(0.92); } 20%, 45% { opacity: 1; transform: none; } 60%, 100% { opacity: 0; transform: scale(0.6); } }
-@keyframes splash-logo { 0%, 50% { opacity: 0; } 75%, 100% { opacity: 1; } }
+.splash-p { display: block; line-height: 0; animation: splash-p var(--splash-ms, 2s) ease forwards; }
+.splash-logo { opacity: 0; animation: splash-logo var(--splash-ms, 2s) ease forwards; }
+@keyframes splash-p { 0%, 30% { opacity: 1; transform: none; } 55%, 100% { opacity: 0; transform: scale(0.6); } }
+@keyframes splash-logo { 0%, 40% { opacity: 0; } 70%, 100% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .splash-p { display: none; } .splash-logo { opacity: 1; } }
 :focus:not(:focus-visible) { outline: none; }
+h1[tabindex="-1"]:focus { outline: none; } /* foco programático para lectores de pantalla, sin anillo visible */
