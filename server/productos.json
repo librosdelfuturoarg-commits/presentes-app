@@ -1,4 +1,6 @@
 {
-  "_nota": "Mapeo producto de Impultienda (id) → mazos habilitados. Completar con el id del producto cuando Alexis cree la tienda de Presentes.",
-  "productos": {}
+  "_nota": "Mapeo producto de Impultienda (id) → mazos habilitados. Tienda Presentes (checkout, ARS), creada 2026-12-11.",
+  "productos": {
+    "db29df68-384c-4c93-a2f0-1b4b1f19abdb": ["parejas-soft"]
+  }
 }
