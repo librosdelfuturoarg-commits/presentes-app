@@ -16,3 +16,5 @@ Probar en Android Chrome, iPhone Safari (y app instalada) y escritorio. Anotar d
 12. Instalar desde el botón discreto (Android) / «Agregar a inicio» (iPhone).
 13. Actualización: con un encuentro guardado, publicar versión nueva en `develop`, reabrir → el encuentro sigue; terminarlo → la versión cambia en Información.
 14. Lector de pantalla (TalkBack / VoiceOver) en carta y configuración.
+15. Lista de espera: «Quiero saber más» → email → llega a Netlify (Forms). Sin conexión: mensaje.
+16. Feedback: abrir `/#feedback` desde WhatsApp → enviar → llega a Netlify.

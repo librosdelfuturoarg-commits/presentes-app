@@ -24,7 +24,7 @@ import { acquireOwnership, onOwnershipLost, TAB_ID } from '../services/tabLock'
 import type { DeckContent, ModeConfig } from '../types'
 import { normalizeNames } from '../utils/names'
 
-export type Screen = 'welcome' | 'recover' | 'select' | 'config' | 'game' | 'favorites' | 'otherTab'
+export type Screen = 'welcome' | 'recover' | 'select' | 'config' | 'game' | 'favorites' | 'otherTab' | 'feedback'
 export type OfflineStatus = 'unsupported' | 'preparing' | 'ready' | 'failed'
 
 interface InstallPromptEvent extends Event {
@@ -208,8 +208,10 @@ export const useApp = create<AppState>((set, get) => {
               await db.activeSession.delete('current') // encuentro dañado: se descarta sin tocar lo demás
             })
         }
+        const deepFeedback = typeof location !== 'undefined' && location.hash === '#feedback'
         set({
           ready: true,
+          ...(deepFeedback ? { screen: 'feedback' as Screen } : {}),
           saved,
           shown: new Set(history.filter((h) => h.shownCount > 0).map((h) => h.questionId)),
           closingUsed: new Set(closing.map((c) => c.closingId)),
@@ -285,6 +287,7 @@ export const useApp = create<AppState>((set, get) => {
       const saved = get().saved
       if (!saved) return
       set({ session: saved, saved: null, screen: 'game' })
+      void get().dispatch({ type: 'resume' })
     },
 
     async discardSaved() {

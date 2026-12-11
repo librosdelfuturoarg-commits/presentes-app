@@ -2,6 +2,10 @@
  * Uso:
  *   npm run content:import -- --preguntas content/plantillas/preguntas.csv --reflexiones content/plantillas/reflexiones.csv --version 0.1.0
  * Escribe content/parejas/questions.json y closing.json, valida, y muestra el resumen. Con --dry-run no escribe nada.
+ *
+ * --reemplazar-provisorio: SOLO mientras el contenido actual sea provisorio (nunca publicado a jugadores).
+ *   Descarta el provisorio y numera el definitivo desde PAR-000001 / PAR-C-000001 (decisión aprobada 2026-12-11).
+ *   En las filas, dejar el id vacío.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { importClosing, importQuestions } from './lib/importer'
@@ -21,6 +25,18 @@ const qFile = JSON.parse(readFileSync(QP, 'utf8'))
 const cFile = JSON.parse(readFileSync(CP, 'utf8'))
 const ids = existsSync(IDS) ? JSON.parse(readFileSync(IDS, 'utf8')) : { lastQuestion: 0, lastClosing: 0 }
 const version = arg('version') ?? qFile.contentVersion
+if (args.includes('--reemplazar-provisorio')) {
+  const isProv = String(qFile.contentVersion).includes('provisorio') && String(cFile.contentVersion).includes('provisorio')
+  if (!isProv) {
+    console.error('--reemplazar-provisorio solo se puede usar sobre contenido provisorio. El contenido actual ya es definitivo: los IDs no se reutilizan.')
+    process.exit(1)
+  }
+  console.log('Reemplazando contenido provisorio: la numeración arranca en 000001.')
+  qFile.questions = []
+  cFile.closing = []
+  ids.lastQuestion = 0
+  ids.lastClosing = 0
+}
 const opts = { deckId: 'parejas-soft', prefix: 'PAR' }
 let fail = false
 

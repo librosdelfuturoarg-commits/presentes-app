@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-mvp.5 — 2026-12-11
+- Decisiones aprobadas aplicadas (ROADMAP): «Jugador 1/2»; bloqueo de 3 s se reinicia al retomar; importador `--reemplazar-provisorio` para numerar el definitivo desde 000001.
+- Lista de espera en «Quiero saber más» (email por mazo) y pantalla de feedback (Información → «Cuéntennos cómo les fue», o link directo `/#feedback`), con Netlify Forms. Requieren conexión; nunca envían nombres, preguntas ni historial (comprobado en pruebas).
+- Netlify: tipo correcto del manifiesto. E2E contra sitios publicados con `BASE_URL`.
+- Pruebas: 47 unitarias + 19 E2E (formularios y auditoría axe de las pantallas nuevas).
+
 ## 0.1.0-mvp.4 — 2026-12-11
 - Pruebas de errores (8 E2E): sin IndexedDB (modo temporal), cuota llena en pleno juego, encuentro dañado (3 variantes), compartir no soportado / con error / cancelado (y la imagen no lleva datos personales).
 - Encuentro guardado validado con Zod: un estado incompleto se descarta como dañado en vez de romper la pantalla.

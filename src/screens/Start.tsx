@@ -3,6 +3,7 @@ import { Heart } from 'lucide-react'
 import { Logo, Sheet } from '../components/ui'
 import { useApp } from '../store/useApp'
 import { loadDecks } from '../services/content'
+import { WaitlistSheet } from './Waitlist'
 
 export function Welcome() {
   const enter = useApp((s) => s.enter)
@@ -67,7 +68,7 @@ export function Select() {
   const decks = loadDecks()
   const active = decks.filter((d) => d.status === 'publicado')
   const future = decks.filter((d) => d.status === 'proximamente')
-  const [info, setInfo] = useState<string | null>(null)
+  const [info, setInfo] = useState<{ id: string; name: string } | null>(null)
   const [about, setAbout] = useState(false)
   const content = useApp((s) => s.content)
 
@@ -105,7 +106,7 @@ export function Select() {
               </div>
               <span className="tag muted">Próximamente</span>
             </div>
-            <button className="btn-text" style={{ justifySelf: 'start', paddingLeft: 0 }} onClick={() => setInfo(d.name)}>
+            <button className="btn-text" style={{ justifySelf: 'start', paddingLeft: 0 }} onClick={() => setInfo({ id: d.id, name: d.name })}>
               Quiero saber más
             </button>
           </section>
@@ -138,19 +139,15 @@ export function Select() {
               {offline === 'ready' ? ' · disponible sin conexión' : ''}
             </p>
           </div>
-          <button className="btn primary" onClick={() => setAbout(false)}>
+          <button className="btn outline" onClick={() => go('feedback')}>
+            Cuéntennos cómo les fue
+          </button>
+          <button className="btn-text" onClick={() => setAbout(false)}>
             Cerrar
           </button>
         </Sheet>
       )}
-      {info && (
-        <Sheet title={`${info}, muy pronto.`} onClose={() => setInfo(null)}>
-          <p className="muted">Estamos preparando este mazo. Muy pronto van a poder anotarse para enterarse primero.</p>
-          <button className="btn primary" onClick={() => setInfo(null)}>
-            Entendido
-          </button>
-        </Sheet>
-      )}
+      {info && <WaitlistSheet deckId={info.id} deckName={info.name} onClose={() => setInfo(null)} />}
     </main>
   )
 }

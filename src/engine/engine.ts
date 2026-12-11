@@ -78,6 +78,8 @@ export type Action =
   | { type: 'finishFromProgressive' }
   | { type: 'setFontSize'; size: FontSize }
   | { type: 'completeClosing' }
+  /** Al retomar un encuentro guardado: si había una pregunta en pantalla, el bloqueo de 3 s vuelve a empezar. */
+  | { type: 'resume' }
 
 export interface Result {
   state: SessionState
@@ -360,6 +362,12 @@ export function reduce(prev: SessionState, action: Action, ctx: EngineContext): 
 
     case 'setFontSize': {
       state.fontSize = action.size
+      return ok()
+    }
+
+    case 'resume': {
+      const onQuestion = state.phase === 'question' || (state.phase === 'confirmFinish' && state.prevPhase === 'question')
+      if (onQuestion && state.visibleAt !== null) state.visibleAt = ctx.now
       return ok()
     }
 

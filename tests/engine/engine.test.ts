@@ -101,7 +101,7 @@ describe('contenido', () => {
 
 describe('nombres', () => {
   it('vacíos usan genéricos, iguales se numeran, recorta y limita a 25', () => {
-    expect(normalizeNames(['', ' '])).toEqual(['Persona 1', 'Persona 2'])
+    expect(normalizeNames(['', ' '])).toEqual(['Jugador 1', 'Jugador 2'])
     expect(normalizeNames(['Sofi', 'Sofi '])).toEqual(['Sofi 1', 'Sofi 2'])
     expect(normalizeNames(['  Ana  ', 'x'.repeat(30)])[1]).toHaveLength(25)
   })
@@ -333,6 +333,23 @@ describe('finalizar y cierre', () => {
 })
 
 describe('recuperación', () => {
+  it('al retomar en una pregunta, el bloqueo de 3 s vuelve a empezar', () => {
+    const h = new Harness({ type: 'aleatorio' })
+    h.do({ type: 'continue' })
+    h.now += 60_000 // el encuentro quedó guardado y se retoma mucho después
+    expect(h.do({ type: 'resume' }).effects).toEqual([])
+    expect(h.do({ type: 'next' }).accepted).toBe(false)
+    h.now += NEXT_LOCK_MS
+    expect(h.do({ type: 'next' }).accepted).toBe(true)
+  })
+
+  it('retomar fuera de una pregunta no cambia nada', () => {
+    const h = new Harness({ type: 'aleatorio' })
+    const before = h.state
+    h.do({ type: 'resume' })
+    expect(h.state).toEqual(before)
+  })
+
   it('el estado serializado reanuda exactamente la misma pregunta y turno', () => {
     const h = new Harness({ type: 'progresivo', interval: 3 }, bank(5))
     h.playOne()
