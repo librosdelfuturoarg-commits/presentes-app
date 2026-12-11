@@ -1,14 +1,14 @@
 import type { Config } from '@netlify/functions'
 import { handleWebhook, type ProductMap } from '../../server/impultienda'
 import { blobsKV } from '../../server/blobs'
-import { json, readEnv } from '../../server/env'
+import { json, missingEnv, readEnv } from '../../server/env'
 import productos from '../../server/productos.json'
 
 /** POST /api/impultienda — avisos de Impultienda (pago confirmado, reembolso, contracargo). */
 export default async (req: Request) => {
   if (req.method !== 'POST') return json(405, { ok: false })
   const env = readEnv()
-  if (!env) return json(500, { ok: false, detalle: 'sin_configurar' })
+  if (!env) return json(500, { ok: false, detalle: 'sin_configurar', faltan: missingEnv() })
   const raw = await req.text()
   const headers = Object.fromEntries(req.headers.entries())
   const r = await handleWebhook(headers, raw, env, blobsKV(), productos.productos as ProductMap, new Date())
