@@ -38,7 +38,15 @@ async function corruptSession(page: Page, mutate: string) {
 
 test.describe('almacenamiento', () => {
   test('sin IndexedDB: juego en modo temporal con advertencia, favorita no se marca falsamente', async ({ page }) => {
-    await page.addInitScript(() => Object.defineProperty(window, 'indexedDB', { value: undefined }))
+    await page.addInitScript(() => {
+      // Safari también expone el nombre viejo (webkitIndexedDB): hay que quitar todos para simular «sin almacenamiento».
+      for (const k of ['indexedDB', 'webkitIndexedDB', 'mozIndexedDB', 'msIndexedDB'])
+        try {
+          Object.defineProperty(window, k, { value: undefined, configurable: true })
+        } catch {
+          /* no existe en este navegador */
+        }
+    })
     await page.goto('/')
     await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
     await expect(page.getByText('Este navegador no nos deja guardar datos.', { exact: false })).toBeVisible()

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-mvp.6 — 2026-12-11
+- E2E en tres motores: Android Chrome (Pixel 7), iPhone Safari (WebKit, iPhone 14) y Firefox: 57 pruebas (19 × 3), todas OK. CI corre los tres.
+- Prueba «sin almacenamiento» ajustada para Safari (también expone `webkitIndexedDB`).
+
 ## 0.1.0-mvp.5 — 2026-12-11
 - Decisiones aprobadas aplicadas (ROADMAP): «Jugador 1/2»; bloqueo de 3 s se reinicia al retomar; importador `--reemplazar-provisorio` para numerar el definitivo desde 000001.
 - Lista de espera en «Quiero saber más» (email por mazo) y pantalla de feedback (Información → «Cuéntennos cómo les fue», o link directo `/#feedback`), con Netlify Forms. Requieren conexión; nunca envían nombres, preguntas ni historial (comprobado en pruebas).
