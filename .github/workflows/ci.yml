@@ -20,6 +20,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Seguridad (dependencias que llegan al usuario)
+        run: npm audit --omit=dev --audit-level=high
       - name: Contenido
         run: npm run validate
       - name: Lint

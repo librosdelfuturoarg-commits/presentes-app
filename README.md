@@ -15,3 +15,10 @@ Netlify: comando `npm run build`, carpeta `dist` (ver `netlify.toml`). Rama `dev
 
 Contenido: `content/decks.json`, `content/parejas/questions.json`, `content/parejas/closing.json`.
 Para reemplazar el contenido provisorio, cambiar solo `text` (y `levelId`) conservando los IDs y la estructura; luego `npm test`.
+
+## Informe de la prueba con parejas
+Exportar el CSV del formulario «feedback» en Netlify (Forms → feedback → Download as CSV) y correr:
+```bash
+npm run feedback:informe -- ruta/al/export.csv
+```
+Genera `informe-feedback.md` con los indicadores del Plan de pruebas §8 (no se sube al repo).

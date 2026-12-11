@@ -1,5 +1,9 @@
 # Changelog
 
+## Herramientas — 2026-12-11 (sin cambios en la app publicada)
+- `npm run feedback:informe`: indicadores del Plan de pruebas §8 desde el CSV de Netlify Forms (promedios y % sobre válidas, semáforo, modos, textos a clasificar; excluye envíos «PRUEBA»). 4 pruebas.
+- Seguridad (AT-75): `npm audit` sin vulnerabilidades en dependencias de producción; CI falla ante vulnerabilidades altas de producción; Dependabot semanal hacia develop. 4 vulnerabilidades moderadas solo en herramientas de compilación (workbox-build → glob/minimatch), sin corrección compatible todavía: aceptadas y vigiladas.
+
 ## 0.1.0 — app 0.1.0 · contenido 0.1.0 · Master 1.1 — 2026-12-11 — VERSIÓN DE PRUEBA CON PAREJAS
 Aprobada por Alexis para la validación con 5–10 parejas (docs/PLAN_DE_PRUEBAS.md). Durante la prueba solo se aceptan correcciones críticas (P0), registradas con versión y fecha.
 - Contenido 0.1.0: 30 preguntas + 10 reflexiones (ChatGPT, revisión Gemini). PAR-C-000001 y PAR-C-000010 neutralizadas en género (revisión 2).

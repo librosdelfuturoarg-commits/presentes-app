@@ -13,7 +13,8 @@
     "typecheck": "tsc -b",
     "e2e": "playwright test",
     "content:import": "tsx scripts/import-content.ts",
-    "content:export": "tsx scripts/export-content.ts"
+    "content:export": "tsx scripts/export-content.ts",
+    "feedback:informe": "tsx scripts/feedback-report.ts"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.1",
