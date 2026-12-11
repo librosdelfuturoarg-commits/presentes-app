@@ -3,6 +3,7 @@ import { Heart } from 'lucide-react'
 import { Logo, Sheet } from '../components/ui'
 import { useApp } from '../store/useApp'
 import { loadDecks } from '../services/content'
+import { WaitlistSheet } from './Waitlist'
 
 export function Welcome() {
   const enter = useApp((s) => s.enter)
@@ -67,9 +68,11 @@ export function Select() {
   const decks = loadDecks()
   const active = decks.filter((d) => d.status === 'publicado')
   const future = decks.filter((d) => d.status === 'proximamente')
-  const [info, setInfo] = useState<string | null>(null)
+  const [info, setInfo] = useState<{ id: string; name: string } | null>(null)
   const [about, setAbout] = useState(false)
   const content = useApp((s) => s.content)
+  const access = useApp((s) => s.access)
+  const isSample = !!content?.sample
 
   return (
     <main className="screen fade" style={{ gap: 24 }}>
@@ -83,12 +86,28 @@ export function Select() {
       <div className="stack">
         {active.map((d) => (
           <section key={d.id} className="deck active">
-            <span className="tag">Disponible</span>
+            <span className="tag">{isSample ? 'Muestra gratis' : 'Disponible'}</span>
             <h2 className="name">{d.name}</h2>
             {d.description && <p>{d.description}</p>}
-            <button className="btn yellow" onClick={() => go('config')}>
-              Jugar
-            </button>
+            {isSample ? (
+              <>
+                <button className="btn yellow" onClick={() => go('config')}>
+                  Probar gratis · 5 preguntas
+                </button>
+                {d.buyUrl && (
+                  <a className="btn outline" style={{ borderColor: 'var(--cream)', color: 'var(--cream)', textDecoration: 'none' }} href={d.buyUrl} target="_blank" rel="noopener">
+                    Comprar el mazo completo
+                  </a>
+                )}
+                <button className="btn-text" style={{ color: 'var(--cream)' }} onClick={() => go('activar')}>
+                  Ya lo compré: activar
+                </button>
+              </>
+            ) : (
+              <button className="btn yellow" onClick={() => go('config')}>
+                Jugar
+              </button>
+            )}
           </section>
         ))}
       </div>
@@ -105,7 +124,7 @@ export function Select() {
               </div>
               <span className="tag muted">Próximamente</span>
             </div>
-            <button className="btn-text" style={{ justifySelf: 'start', paddingLeft: 0 }} onClick={() => setInfo(d.name)}>
+            <button className="btn-text" style={{ justifySelf: 'start', paddingLeft: 0 }} onClick={() => setInfo({ id: d.id, name: d.name })}>
               Quiero saber más
             </button>
           </section>
@@ -133,24 +152,23 @@ export function Select() {
               en este dispositivo, sin cuentas ni servidores.
             </p>
             <p className="muted">Si borran los datos del navegador, también se borran sus favoritas y su historial.</p>
+            <p className="muted">
+              {access ? `Mazo completo activado en este dispositivo (pedido ${access.pedido}).` : 'En este dispositivo está la muestra gratis.'}
+            </p>
             <p className="small muted">
               Versión {__APP_VERSION__} · contenido {content?.contentVersion}
               {offline === 'ready' ? ' · disponible sin conexión' : ''}
             </p>
           </div>
-          <button className="btn primary" onClick={() => setAbout(false)}>
+          <button className="btn outline" onClick={() => go('feedback')}>
+            Cuéntennos cómo les fue
+          </button>
+          <button className="btn-text" onClick={() => setAbout(false)}>
             Cerrar
           </button>
         </Sheet>
       )}
-      {info && (
-        <Sheet title={`${info}, muy pronto.`} onClose={() => setInfo(null)}>
-          <p className="muted">Estamos preparando este mazo. Muy pronto van a poder anotarse para enterarse primero.</p>
-          <button className="btn primary" onClick={() => setInfo(null)}>
-            Entendido
-          </button>
-        </Sheet>
-      )}
+      {info && <WaitlistSheet deckId={info.id} deckName={info.name} onClose={() => setInfo(null)} />}
     </main>
   )
 }

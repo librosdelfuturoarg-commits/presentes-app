@@ -6,6 +6,8 @@ import { Recover, Select, Welcome } from './screens/Start'
 import { Config } from './screens/Config'
 import { Game } from './screens/Game'
 import { Favorites } from './screens/Favorites'
+import { Feedback } from './screens/Feedback'
+import { Activate } from './screens/Activate'
 
 function OtherTab() {
   const takeOver = useApp((s) => s.takeOver)
@@ -76,6 +78,18 @@ export default function App() {
     void init()
   }, [init])
 
+  // Link directo al feedback (#feedback) también con la app ya abierta; nunca interrumpe un encuentro en curso.
+  useEffect(() => {
+    const onHash = () => {
+      const st = useApp.getState()
+      if (!st.ready || st.screen === 'game' || st.screen === 'otherTab') return
+      if (location.hash === '#feedback') st.go('feedback')
+      if (location.hash === '#activar' && st.content?.sample) st.go('activar')
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
   // Actualizaciones solo fuera de un encuentro activo o guardado (AT-58).
   useEffect(() => {
     if (ready && updateReady && !session && !saved && (screen === 'welcome' || screen === 'select')) updateReady()
@@ -101,6 +115,8 @@ export default function App() {
       {screen === 'game' && <Game />}
       {screen === 'favorites' && <Favorites />}
       {screen === 'otherTab' && <OtherTab />}
+      {screen === 'feedback' && <Feedback />}
+      {screen === 'activar' && <Activate />}
       <Toasts />
     </>
   )

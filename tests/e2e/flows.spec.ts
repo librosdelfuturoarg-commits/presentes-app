@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, mockApi, seedAccess, test, type Page } from './fixtures'
 
 async function startGame(page: Page, mode: string) {
   await page.goto('/')
@@ -39,6 +39,24 @@ test('recuperación exacta tras recargar', async ({ page }) => {
   await page.getByRole('button', { name: /Continuar/ }).click()
   const q = await page.locator('h1.question').textContent()
   const turn = await page.locator('.turn strong').textContent()
+  // La recuperación es hasta la última transacción confirmada (Master §6): esperar a que el paso quede guardado.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<string | undefined>((res) => {
+            const r = indexedDB.open('presentes')
+            r.onsuccess = () => {
+              const g = r.result.transaction('activeSession').objectStore('activeSession').get('current')
+              g.onsuccess = () => {
+                res(g.result?.state?.phase)
+                r.result.close()
+              }
+            }
+          }),
+      ),
+    )
+    .toBe('question')
   await page.reload()
   await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
   await page.getByRole('button', { name: 'Retomar encuentro' }).click()
@@ -71,7 +89,12 @@ test('una segunda pestaña queda bloqueada hasta tomar el control', async ({ pag
   await expect(second.getByText('Tienen un encuentro sin terminar.')).toBeVisible()
 })
 
-test('funciona sin conexión después de la preparación', async ({ page, context }) => {
+test('funciona sin conexión después de la preparación', async ({ browser }) => {
+  // Contexto propio sin servidor simulado: el mazo ya está descargado y no hace falta red,
+  // y así el service worker se prueba sin interferencias de route (Firefox/Safari).
+  const context = await browser.newContext()
+  await seedAccess(context, Date.now(), true)
+  const page = await context.newPage()
   await page.goto('/')
   await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
   await expect(page.getByText('Listo para jugar sin conexión.')).toBeVisible({ timeout: 15000 })
@@ -89,11 +112,13 @@ test('funciona sin conexión después de la preparación', async ({ page, contex
   await page.getByRole('button', { name: 'Compartir pregunta' }).click()
   await page.getByRole('button', { name: 'Compartir', exact: true }).click()
   await expect(page.getByText('Para compartir necesitan conexión a internet.')).toBeVisible()
-  await context.setOffline(false)
+  await context.close()
 })
 
 test('sin Web Locks, la alternativa en IndexedDB también protege', async ({ browser }) => {
   const context = await browser.newContext()
+  await mockApi(context)
+  await seedAccess(context)
   await context.addInitScript(() => {
     Object.defineProperty(navigator, 'locks', { value: undefined, configurable: true })
   })

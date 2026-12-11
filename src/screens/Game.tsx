@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, Heart, Share2 } from 'lucide-react'
 import { Logo, Quotes, Sheet } from '../components/ui'
 import { useApp } from '../store/useApp'
-import { availableLevels, canSkipNext, NEXT_LOCK_MS, type EngineContext, type SessionState } from '../engine/engine'
+import { availableLevels, canSkipNext, eligible, levelHasQuestions, NEXT_LOCK_MS, type EngineContext, type SessionState } from '../engine/engine'
 import { LEVEL_LABEL, LEVEL_ORDER, type FontSize, type LevelId } from '../types'
 import { SharePreview } from './Share'
 
@@ -181,9 +181,14 @@ function Card({ session }: { session: SessionState }) {
             </button>
           </div>
         </div>
-        <button className="btn primary" disabled={!unlocked} onClick={() => dispatch({ type: 'next' })}>
+        <button className="btn primary" disabled={!unlocked} aria-describedby={unlocked ? undefined : 'next-wait'} onClick={() => dispatch({ type: 'next' })}>
           Siguiente pregunta
         </button>
+        {!unlocked && (
+          <span id="next-wait" className="sr-only">
+            Disponible en unos segundos.
+          </span>
+        )}
         <div className="center">
           <button className="btn-text" onClick={() => dispatch({ type: 'requestFinish' })}>
             Finalizar encuentro
@@ -195,23 +200,32 @@ function Card({ session }: { session: SessionState }) {
         <Sheet title="¿Qué nivel sigue?" onClose={() => setLevelSheet(false)}>
           <p className="muted">El cambio se aplica en la próxima pregunta.</p>
           <div className="stack" style={{ gap: 10 }}>
-            {LEVEL_ORDER.map((l) => (
-              <button
-                key={l}
-                className="mode"
-                role="radio"
-                aria-checked={(session.pendingLevel ?? level) === l}
-                onClick={() => {
-                  void dispatch({ type: 'selectLevel', level: l })
-                  setLevelSheet(false)
-                }}
-              >
-                <strong style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span className={`sw lv-${l}`} style={{ width: 14, height: 14, borderRadius: 3, display: 'inline-block' }} />
-                  {LEVEL_LABEL[l]}
-                </strong>
-              </button>
-            ))}
+            {LEVEL_ORDER.map((l) => {
+              const ctx = ctxFor()
+              const empty = !levelHasQuestions(ctx, l)
+              const exhausted = !empty && eligible(session, ctx, l).length === 0
+              return (
+                <button
+                  key={l}
+                  className="mode"
+                  role="radio"
+                  aria-checked={(session.pendingLevel ?? level) === l}
+                  disabled={empty}
+                  style={empty ? { opacity: 0.5 } : undefined}
+                  onClick={() => {
+                    void dispatch({ type: 'selectLevel', level: l })
+                    setLevelSheet(false)
+                  }}
+                >
+                  <strong style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span className={`sw lv-${l}`} style={{ width: 14, height: 14, borderRadius: 3, display: 'inline-block' }} />
+                    {LEVEL_LABEL[l]}
+                  </strong>
+                  {empty && <span>Todavía no tiene preguntas.</span>}
+                  {exhausted && <span>Ya jugaron todas sus preguntas: podrán volver a empezarlo.</span>}
+                </button>
+              )
+            })}
           </div>
         </Sheet>
       )}
@@ -250,9 +264,22 @@ function FinishLink() {
   )
 }
 
+function SampleDone() {
+  const unlock = useApp((s) => s.unlockFromSample)
+  return (
+    <Panel title="Jugaron las 5 preguntas de la muestra." text="El mazo completo tiene 30 preguntas en tres niveles para seguir descubriéndose.">
+      <button className="btn primary" onClick={() => void unlock()}>
+        Quiero el mazo completo
+      </button>
+      <FinishLink />
+    </Panel>
+  )
+}
+
 function LevelExhausted({ session }: { session: SessionState }) {
   const dispatch = useApp((s) => s.dispatch)
   const content = useApp((s) => s.content)!
+  if (content.sample) return <SampleDone />
   const level = session.exhaustedLevel as LevelId
   const empty = !content.questions.some((q) => q.levelId === level)
   const others = availableLevels(session, ctxFor()).filter((l) => l !== level)
@@ -324,7 +351,7 @@ function Closing({ session }: { session: SessionState }) {
           <Logo tone="cream" />
         </div>
         <div style={{ position: 'relative' }}>
-          {phrase && <p className="reflection">{phrase.text}</p>}
+          {phrase && <p className={`reflection ${phrase.text.length > 90 ? 'long' : ''}`}>{phrase.text}</p>}
           <p className="tagline">Siempre hay algo más por descubrir.</p>
         </div>
         <button className="btn yellow" style={{ position: 'relative' }} onClick={() => dispatch({ type: 'completeClosing' })}>

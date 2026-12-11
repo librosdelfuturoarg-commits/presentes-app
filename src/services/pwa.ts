@@ -25,7 +25,9 @@ export function setupPwa() {
       useApp.setState({ updateReady: () => void updateSW(true) })
     },
     onRegisteredSW(_url, reg) {
-      if (reg?.active && !navigator.serviceWorker.controller) useApp.setState({ offline: 'preparing' })
+      if (reg?.active) useApp.setState({ offline: 'ready' })
+      else
+        void navigator.serviceWorker.ready.then(() => useApp.setState({ offline: 'ready' })).catch(() => {})
       // Buscar actualizaciones cada hora mientras la app esté abierta.
       if (reg) window.setInterval(() => void reg.update().catch(() => {}), 60 * 60 * 1000)
     },

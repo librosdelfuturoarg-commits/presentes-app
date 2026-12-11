@@ -1,0 +1,15 @@
+{
+  "_nota": "Elegida por Claude a pedido de Alexis (2026-12-11), vigente hasta que él la cambie. Solo IDs; el texto sale de questions.json / closing.json. Criterio: preguntas livianas y variadas (humor, sentidos, objetos, música, deseo); cierres que dejan ganas de volver.",
+  "questionIds": [
+    "PAR-000001",
+    "PAR-000002",
+    "PAR-000005",
+    "PAR-000008",
+    "PAR-000009"
+  ],
+  "closingIds": [
+    "PAR-C-000002",
+    "PAR-C-000003",
+    "PAR-C-000006"
+  ]
+}

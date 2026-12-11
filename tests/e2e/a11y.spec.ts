@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 // Excepción documentada: contraste blanco/amarillo de la transición, pendiente de aprobación de diseño.
 // Logotipos: exentos de contraste según WCAG 1.4.3.
@@ -33,4 +33,10 @@ test('accesibilidad WCAG AA en todas las pantallas', async ({ page }) => {
   await page.getByRole('button', { name: 'Hasta el próximo encuentro' }).click()
   await page.getByRole('button', { name: /Nuestras favoritas/ }).click()
   await audit(page, 'favoritas')
+  await page.getByRole('button', { name: 'Volver' }).click()
+  await page.getByRole('button', { name: 'Quiero saber más' }).first().click()
+  await audit(page, 'lista de espera')
+  await page.goto('/#feedback')
+  await page.waitForTimeout(2600)
+  await audit(page, 'feedback')
 })

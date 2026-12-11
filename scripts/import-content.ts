@@ -2,10 +2,15 @@
  * Uso:
  *   npm run content:import -- --preguntas content/plantillas/preguntas.csv --reflexiones content/plantillas/reflexiones.csv --version 0.1.0
  * Escribe content/parejas/questions.json y closing.json, valida, y muestra el resumen. Con --dry-run no escribe nada.
+ *
+ * --reemplazar-provisorio: SOLO mientras el contenido actual sea provisorio (nunca publicado a jugadores).
+ *   Descarta el provisorio y numera el definitivo desde PAR-000001 / PAR-C-000001 (decisión aprobada 2026-12-11).
+ *   En las filas, dejar el id vacío.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { importClosing, importQuestions } from './lib/importer'
 import { loadDecks, validateDeckContent } from '../src/services/content'
+import { buildSample } from './build-sample'
 
 const args = process.argv.slice(2)
 const arg = (k: string) => {
@@ -21,6 +26,18 @@ const qFile = JSON.parse(readFileSync(QP, 'utf8'))
 const cFile = JSON.parse(readFileSync(CP, 'utf8'))
 const ids = existsSync(IDS) ? JSON.parse(readFileSync(IDS, 'utf8')) : { lastQuestion: 0, lastClosing: 0 }
 const version = arg('version') ?? qFile.contentVersion
+if (args.includes('--reemplazar-provisorio')) {
+  const isProv = String(qFile.contentVersion).includes('provisorio') && String(cFile.contentVersion).includes('provisorio')
+  if (!isProv) {
+    console.error('--reemplazar-provisorio solo se puede usar sobre contenido provisorio. El contenido actual ya es definitivo: los IDs no se reutilizan.')
+    process.exit(1)
+  }
+  console.log('Reemplazando contenido provisorio: la numeración arranca en 000001.')
+  qFile.questions = []
+  cFile.closing = []
+  ids.lastQuestion = 0
+  ids.lastClosing = 0
+}
 const opts = { deckId: 'parejas-soft', prefix: 'PAR' }
 let fail = false
 
@@ -34,6 +51,10 @@ function show(title: string, r: { added: string[]; revised: string[]; archived: 
   }
 }
 
+process.on('uncaughtException', (e) => {
+  console.error('\nERROR: ' + e.message + '\nNo se escribió nada.')
+  process.exit(1)
+})
 const pq = arg('preguntas')
 if (pq) {
   const r = importQuestions(readFileSync(pq, 'utf8'), qFile.questions, { ...opts, lastId: ids.lastQuestion })
@@ -78,4 +99,11 @@ if (!String(version).includes('provisorio')) {
 writeFileSync(QP, JSON.stringify(qFile, null, 2) + '\n')
 writeFileSync(CP, JSON.stringify(cFile, null, 2) + '\n')
 writeFileSync(IDS, JSON.stringify(ids, null, 2) + '\n')
+try {
+  writeFileSync('content/parejas/sample.generated.json', JSON.stringify(buildSample(), null, 2) + '\n')
+  console.log('Muestra gratis regenerada.')
+} catch (e) {
+  console.error('ATENCIÓN: la muestra gratis usa una pregunta que ya no está activa: ' + (e as Error).message)
+  process.exitCode = 1
+}
 console.log(`\nListo: contenido ${version} escrito.`)

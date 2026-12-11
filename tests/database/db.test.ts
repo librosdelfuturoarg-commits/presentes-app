@@ -14,9 +14,10 @@ import {
   useDatabase,
 } from '../../src/database/db'
 import { createSession, reduce, NEXT_LOCK_MS, type EngineContext, type SessionState } from '../../src/engine/engine'
-import { loadDeckContent, loadDecks, validateDeckContent } from '../../src/services/content'
+import { loadDecks, validateDeckContent } from '../../src/services/content'
+import { fullContent } from '../fullContent'
 
-const content = loadDeckContent('parejas-soft')
+const content = fullContent()
 let n = 0
 const A = 'tab-A'
 const B = 'tab-B'

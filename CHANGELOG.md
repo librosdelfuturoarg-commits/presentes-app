@@ -1,5 +1,66 @@
 # Changelog
 
+## Rama feature/acceso-pago — fase 2: app — 2026-12-11 (no integrada)
+- El build público ya no trae el mazo pago: solo la muestra gratis (5 preguntas de Descubrir + 3 reflexiones). `npm run check:bundle` lo verifica en cada build de Netlify y en CI (AT-85).
+- Muestra elegida por Claude a pedido de Alexis (`content/parejas/muestra.json`): PAR-000001, 000002, 000005, 000008, 000009 · PAR-C-000002, 000003, 000006. Se regenera con `npm run content:sample` y la valida `npm run validate`.
+- Pantalla «Activar» (email de la compra + número de pedido); enlace directo `#activar`; botón «Ya lo compré: activar» en la tarjeta del mazo.
+- Al terminar la muestra: «Quiero el mazo completo» → cierre → Activar.
+- El mazo activado se guarda en el dispositivo y funciona sin conexión; se revalida cada 7 días con conexión y sin encuentro en curso. Si la compra fue reembolsada o anulada, vuelve a la muestra y lo avisa.
+- Info del mazo muestra el pedido activado. `buyUrl` y `supportEmail` del mazo quedan vacíos hasta tener la tienda.
+- Pruebas: 71 unitarias; E2E nuevas de muestra, activación, errores, sin conexión, revocación y accesibilidad (servidor simulado) en los tres navegadores.
+
+## Rama feature/acceso-pago — fase 1: servidor — 2026-12-11 (no integrada)
+- Netlify Functions: `/api/impultienda` (webhook: pago confirmado, reembolso, contracargo; verificación de firma HMAC o token; idempotente), `/api/activar` (email + pedido → token; máx. 2 dispositivos; límite de intentos), `/api/mazo` (contenido pago con token y compra activa), `/api/estado` (revalidación).
+- Netlify Blobs con lectura consistente; email guardado solo como hash con clave secreta.
+- Contenido pago solo dentro de la función `/api/mazo`.
+- 17 pruebas del servidor; tipos del servidor verificados en `npm run typecheck`.
+- Pendiente: confirmar formato exacto de la firma con un evento real de «Enviar prueba».
+- Guía para Alexis: docs/ACCESO_PAGO_CONFIGURACION.md.
+
+## Herramientas — 2026-12-11 (sin cambios en la app publicada)
+- `npm run feedback:informe`: indicadores del Plan de pruebas §8 desde el CSV de Netlify Forms (promedios y % sobre válidas, semáforo, modos, textos a clasificar; excluye envíos «PRUEBA»). 4 pruebas.
+- Seguridad (AT-75): `npm audit` sin vulnerabilidades en dependencias de producción; CI falla ante vulnerabilidades altas de producción; Dependabot semanal hacia develop. 4 vulnerabilidades moderadas solo en herramientas de compilación (workbox-build → glob/minimatch), sin corrección compatible todavía: aceptadas y vigiladas.
+
+## 0.1.0 — app 0.1.0 · contenido 0.1.0 · Master 1.1 — 2026-12-11 — VERSIÓN DE PRUEBA CON PAREJAS
+Aprobada por Alexis para la validación con 5–10 parejas (docs/PLAN_DE_PRUEBAS.md). Durante la prueba solo se aceptan correcciones críticas (P0), registradas con versión y fecha.
+- Contenido 0.1.0: 30 preguntas + 10 reflexiones (ChatGPT, revisión Gemini). PAR-C-000001 y PAR-C-000010 neutralizadas en género (revisión 2).
+- Importador: frena si un texto con coma quedó sin comillas (antes podía partir la fila).
+- Pruebas: 49 unitarias + 57 E2E (Android Chrome, iPhone Safari, Firefox).
+
+## Contenido 0.1.0-rc2 — 2026-12-11
+- Revisión editorial (Gemini), correcciones menores con mismo ID y revisión +1: PAR-000014 («en pareja», neutro en género), PAR-000025 («ocupe», rioplatense), PAR-C-000005 («rato compartido», neutro en género).
+
+## 0.1.0-mvp.9 — 2026-12-11
+- Feedback: aviso de privacidad junto al comentario libre (Plan de pruebas §7).
+- docs/PLAN_DE_PRUEBAS.md (versión 1.0, ChatGPT).
+
+## 0.1.0-mvp.8 — 2026-12-11 — correcciones de la auditoría de Gemini
+- Pestañas: al pasar a la caché del navegador (pagehide persisted) ya no se libera la propiedad; evita que el propio usuario quede bloqueado al volver en móviles.
+- Manual: el selector de nivel deshabilita niveles sin preguntas y avisa cuando un nivel ya se jugó entero.
+- Retomar: se aplica en el acto, sin bloquear toques inmediatos; se guarda en segundo plano.
+- Indicador offline: ya no queda en «Preparando…» tras una recarga forzada con el service worker activo.
+- Falla de guardado: se avisa una sola vez por sesión (las favoritas avisan siempre).
+- Motor: el cambio de nivel solo se acepta con la pregunta en pantalla.
+- Accesibilidad: «Siguiente pregunta» bloqueado anuncia «Disponible en unos segundos».
+- Pruebas: 48 unitarias + 57 E2E (19 × 3 navegadores).
+
+## Documentos — 2026-12-11
+- PRESENTES_MASTER.md 1.0 → 1.1: incorpora las 8 decisiones aprobadas (ver su sección «Cambios 1.0 → 1.1»).
+
+## 0.1.0-mvp.7 — contenido 0.1.0-rc1 — 2026-12-11
+- Contenido candidato (ChatGPT): 30 preguntas (10 por nivel) y 10 reflexiones, importado con `--reemplazar-provisorio` (IDs PAR-000001… y PAR-C-000001…). Pendiente revisión editorial (Gemini).
+- Cierre: tamaño de la reflexión adaptado al largo y al ancho; botones en una línea en pantallas de 320 px.
+
+## 0.1.0-mvp.6 — 2026-12-11
+- E2E en tres motores: Android Chrome (Pixel 7), iPhone Safari (WebKit, iPhone 14) y Firefox: 57 pruebas (19 × 3), todas OK. CI corre los tres.
+- Prueba «sin almacenamiento» ajustada para Safari (también expone `webkitIndexedDB`).
+
+## 0.1.0-mvp.5 — 2026-12-11
+- Decisiones aprobadas aplicadas (ROADMAP): «Jugador 1/2»; bloqueo de 3 s se reinicia al retomar; importador `--reemplazar-provisorio` para numerar el definitivo desde 000001.
+- Lista de espera en «Quiero saber más» (email por mazo) y pantalla de feedback (Información → «Cuéntennos cómo les fue», o link directo `/#feedback`), con Netlify Forms. Requieren conexión; nunca envían nombres, preguntas ni historial (comprobado en pruebas).
+- Netlify: tipo correcto del manifiesto. E2E contra sitios publicados con `BASE_URL`.
+- Pruebas: 47 unitarias + 19 E2E (formularios y auditoría axe de las pantallas nuevas).
+
 ## 0.1.0-mvp.4 — 2026-12-11
 - Pruebas de errores (8 E2E): sin IndexedDB (modo temporal), cuota llena en pleno juego, encuentro dañado (3 variantes), compartir no soportado / con error / cancelado (y la imagen no lleva datos personales).
 - Encuentro guardado validado con Zod: un estado incompleto se descarta como dañado en vez de romper la pantalla.

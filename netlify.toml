@@ -1,6 +1,10 @@
 [build]
-  command = "npm run validate && npm run build"
+  command = "npm run validate && npm run build && npm run check:bundle"
   publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
 
 [build.environment]
   NODE_VERSION = "22"
@@ -15,6 +19,7 @@
   for = "/manifest.webmanifest"
   [headers.values]
     Cache-Control = "no-cache"
+    Content-Type = "application/manifest+json; charset=utf-8"
 
 [[headers]]
   for = "/index.html"

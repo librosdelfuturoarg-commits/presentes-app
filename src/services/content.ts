@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import decksJson from '../../content/decks.json'
-import parejasQuestions from '../../content/parejas/questions.json'
-import parejasClosing from '../../content/parejas/closing.json'
+// Solo la muestra gratis viaja en el build público (AT-85). El mazo completo se descarga tras activar.
+import parejasSample from '../../content/parejas/sample.generated.json'
 import type { Deck, DeckContent, Question, ClosingPhrase } from '../types'
 
 const levelSchema = z.enum(['descubrir', 'acercarnos', 'profundizar'])
@@ -17,6 +17,8 @@ const deckSchema = z.object({
   modes: z.array(z.enum(['fijo', 'progresivo', 'aleatorio', 'manual'])),
   language: z.string(),
   waitlistUrl: z.string().nullable(),
+  buyUrl: z.string().nullable().optional(),
+  supportEmail: z.string().nullable().optional(),
 })
 
 const questionSchema = z.object({
@@ -111,11 +113,28 @@ export function loadDecks(): Deck[] {
   return z.object({ decks: z.array(deckSchema) }).parse(decksJson).decks as Deck[]
 }
 
-export function loadDeckContent(deckId: string): DeckContent {
+function deckById(deckId: string): Deck {
   const deck = loadDecks().find((d) => d.id === deckId)
   if (!deck || deck.status !== 'publicado') throw new Error('Mazo no disponible')
-  if (deckId !== 'parejas-soft') throw new Error('Mazo sin contenido')
-  const { questions, closing, errors } = validateDeckContent(deck, parejasQuestions.questions, parejasClosing.closing)
-  if (errors.length && import.meta.env?.DEV) console.warn('[contenido]', errors)
-  return { deck, contentVersion: parejasQuestions.contentVersion, questions, closing }
+  return deck
+}
+
+/** Muestra gratis: un solo nivel (Descubrir), incluida en la app. */
+export function loadSampleContent(deckId: string): DeckContent {
+  if (deckId !== 'parejas-soft') throw new Error('Mazo sin muestra')
+  const deck = deckById(deckId)
+  const sampleDeck: Deck = { ...deck, levels: ['descubrir'] }
+  const { questions, closing, errors } = validateDeckContent(sampleDeck, parejasSample.questions, parejasSample.closing)
+  if (errors.length && import.meta.env?.DEV) console.warn('[muestra]', errors)
+  return { deck: sampleDeck, contentVersion: parejasSample.contentVersion, questions, closing, sample: true }
+}
+
+/** Mazo completo descargado de /api/mazo. Se valida igual que el contenido local (AT-25). */
+export function buildFullContent(deckId: string, raw: unknown): DeckContent | null {
+  const r = raw as { deckId?: string; contentVersion?: string; questions?: unknown[]; closing?: unknown[] } | null
+  if (!r || r.deckId !== deckId || !Array.isArray(r.questions) || !Array.isArray(r.closing)) return null
+  const deck = deckById(deckId)
+  const { questions, closing } = validateDeckContent(deck, r.questions, r.closing)
+  if (!questions.length) return null
+  return { deck, contentVersion: String(r.contentVersion ?? ''), questions, closing, sample: false }
 }

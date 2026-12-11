@@ -19,12 +19,23 @@ import {
   StaleWriterError,
   type FavoriteRow,
 } from '../database/db'
-import { loadDeckContent } from '../services/content'
+import { buildFullContent, loadSampleContent } from '../services/content'
+import { activate, checkStatus, downloadDeck, REVALIDATE_MS, type AccessError } from '../services/accessApi'
 import { acquireOwnership, onOwnershipLost, TAB_ID } from '../services/tabLock'
 import type { DeckContent, ModeConfig } from '../types'
 import { normalizeNames } from '../utils/names'
 
-export type Screen = 'welcome' | 'recover' | 'select' | 'config' | 'game' | 'favorites' | 'otherTab'
+export type Screen = 'welcome' | 'recover' | 'select' | 'config' | 'game' | 'favorites' | 'otherTab' | 'feedback' | 'activar'
+
+export interface AccessRecord {
+  token: string
+  mazos: string[]
+  pedido: string
+  lastCheck: number
+}
+
+const DECK_ID = 'parejas-soft'
+const CONTENT_KEY = `deck:${DECK_ID}`
 export type OfflineStatus = 'unsupported' | 'preparing' | 'ready' | 'failed'
 
 interface InstallPromptEvent extends Event {
@@ -51,6 +62,9 @@ interface AppState {
   updateReady: (() => void) | null
   installEvent: InstallPromptEvent | null
   installDismissed: boolean
+  access: AccessRecord | null
+  deviceId: string | null
+  afterClosing: Screen | null
 
   init: () => Promise<void>
   takeOver: () => Promise<void>
@@ -65,9 +79,13 @@ interface AppState {
   undoRemove: () => Promise<void>
   install: () => Promise<void>
   showToast: (msg: string) => void
+  activateAccess: (email: string, pedido: string) => Promise<{ ok: true } | { ok: false; error: AccessError }>
+  unlockFromSample: () => Promise<void>
+  revalidate: () => Promise<void>
 }
 
 let toastTimer: number | undefined
+let writeWarned = false
 let undoTimer: number | undefined
 
 function engineCtx(s: Pick<AppState, 'content' | 'shown' | 'closingUsed'>, now: number): EngineContext {
@@ -128,7 +146,7 @@ export function isSessionUsable(s: unknown, content: DeckContent): s is SessionS
 
 export const useApp = create<AppState>((set, get) => {
   /** Toda escritura pasa por acá: si otra pestaña tomó el control, esta se bloquea. */
-  async function safeWrite(fn: () => Promise<void>, failMsg: string | null): Promise<boolean> {
+  async function safeWrite(fn: () => Promise<void>, failMsg: string | null, warnOnce = false): Promise<boolean> {
     if (!get().storageOk) return false
     try {
       await fn()
@@ -138,7 +156,11 @@ export const useApp = create<AppState>((set, get) => {
         set({ screen: 'otherTab' })
         return false
       }
-      if (failMsg) get().showToast(failMsg)
+      // Se sigue jugando en memoria; se avisa una sola vez para no repetir el mensaje en cada acción (AT-49).
+      if (failMsg && !(warnOnce && writeWarned)) {
+        if (warnOnce) writeWarned = true
+        get().showToast(failMsg)
+      }
       return false
     }
   }
@@ -164,11 +186,14 @@ export const useApp = create<AppState>((set, get) => {
     updateReady: null,
     installEvent: null,
     installDismissed: false,
+    access: null,
+    deviceId: null,
+    afterClosing: null,
 
     async init() {
       let content: DeckContent
       try {
-        content = loadDeckContent('parejas-soft')
+        content = loadSampleContent(DECK_ID) // por defecto, la muestra gratis incluida en la app
       } catch {
         set({ ready: true, contentError: true })
         return
@@ -185,13 +210,39 @@ export const useApp = create<AppState>((set, get) => {
           set({ ready: true, screen: 'otherTab' })
           return
         }
-        await reconcileContent(
-          TAB_ID,
-          content.deck.id,
-          content.contentVersion,
-          new Set(content.questions.map((q) => q.id)),
-          new Set(content.closing.map((c) => c.id)),
-        )
+        // Acceso pago: id aleatorio del dispositivo + token + mazo descargado (docs/ACCESO_PAGO.md).
+        let deviceId = await getSetting<string | null>('deviceId', null)
+        if (!deviceId) {
+          deviceId = crypto.randomUUID()
+          await setSetting(TAB_ID, 'deviceId', deviceId)
+        }
+        const access = await getSetting<AccessRecord | null>('access', null)
+        if (access) {
+          const stored = await db.content.get(CONTENT_KEY)
+          const full = stored ? buildFullContent(DECK_ID, stored.value) : null
+          if (full) content = full
+          else {
+            // Mazo descargado perdido (datos del navegador borrados): se vuelve a bajar con el mismo acceso.
+            const d = await downloadDeck(access.token, DECK_ID)
+            const fresh = d.ok ? buildFullContent(DECK_ID, d.data.contenido) : null
+            if (fresh) {
+              await ownedWrite(TAB_ID, [db.content], async () => {
+                await db.content.put({ key: CONTENT_KEY, value: d.ok ? d.data.contenido : null })
+              })
+              content = fresh
+            }
+          }
+        }
+        set({ content, access, deviceId })
+        // Limpieza de referencias retiradas solo con el mazo completo: la muestra no conoce todas las preguntas.
+        if (!content.sample)
+          await reconcileContent(
+            TAB_ID,
+            content.deck.id,
+            content.contentVersion,
+            new Set(content.questions.map((q) => q.id)),
+            new Set(content.closing.map((c) => c.id)),
+          )
         const [active, history, closing, favs, names, installDismissed] = await Promise.all([
           db.activeSession.get('current'),
           db.questionHistory.toArray(),
@@ -208,8 +259,11 @@ export const useApp = create<AppState>((set, get) => {
               await db.activeSession.delete('current') // encuentro dañado: se descarta sin tocar lo demás
             })
         }
+        const hash = typeof location !== 'undefined' ? location.hash : ''
+        const deep: Screen | null = hash === '#feedback' ? 'feedback' : hash === '#activar' && content.sample ? 'activar' : null
         set({
           ready: true,
+          ...(deep ? { screen: deep } : {}),
           saved,
           shown: new Set(history.filter((h) => h.shownCount > 0).map((h) => h.questionId)),
           closingUsed: new Set(closing.map((c) => c.closingId)),
@@ -218,6 +272,7 @@ export const useApp = create<AppState>((set, get) => {
           installDismissed,
         })
         void requestPersistence()
+        if (!saved) void get().revalidate()
       } catch (e) {
         if (e instanceof StaleWriterError) set({ ready: true, screen: 'otherTab' })
         else set({ ready: true, storageOk: false })
@@ -261,7 +316,7 @@ export const useApp = create<AppState>((set, get) => {
       await safeWrite(async () => {
         await setSetting(TAB_ID, 'names', trimmed)
         await commit(TAB_ID, session, [], now)
-      }, 'No pudimos guardar el encuentro. Pueden jugar igual, pero si cierran la app se puede perder.')
+      }, 'No pudimos guardar el encuentro. Pueden jugar igual, pero si cierran la app se puede perder.', true)
     },
 
     async dispatch(action) {
@@ -272,10 +327,16 @@ export const useApp = create<AppState>((set, get) => {
       if (!result.accepted) return false
       const mem = applyEffectsToMemory(s.shown, s.closingUsed, result.effects)
       const ended = result.state.phase === 'finished'
-      set({ busy: true, session: ended ? null : result.state, ...mem, ...(ended ? { screen: 'select' } : {}) })
+      set({
+        busy: true,
+        session: ended ? null : result.state,
+        ...mem,
+        ...(ended ? { screen: s.afterClosing ?? 'select', afterClosing: null } : {}),
+      })
       await safeWrite(
         () => commit(TAB_ID, ended ? null : result.state, result.effects, now),
         'No pudimos guardar el progreso. Pueden seguir jugando, pero si cierran la app se puede perder.',
+        true,
       )
       set({ busy: false })
       return true
@@ -284,7 +345,13 @@ export const useApp = create<AppState>((set, get) => {
     resumeSaved() {
       const saved = get().saved
       if (!saved) return
-      set({ session: saved, saved: null, screen: 'game' })
+      const s = get()
+      const now = Date.now()
+      // Se aplica en el acto (sin bloquear la interfaz) y se guarda en segundo plano.
+      const r = s.content ? reduce(saved, { type: 'resume' }, engineCtx(s, now)) : null
+      const session = r?.state ?? saved
+      set({ session, saved: null, screen: 'game' })
+      void safeWrite(() => commit(TAB_ID, session, [], now), null)
     },
 
     async discardSaved() {
@@ -363,6 +430,61 @@ export const useApp = create<AppState>((set, get) => {
       } catch {
         /* el navegador decide */
       }
+    },
+
+    async activateAccess(email, pedido) {
+      const s = get()
+      if (!s.deviceId) return { ok: false, error: 'error' }
+      const a = await activate(email.trim(), pedido.trim(), s.deviceId)
+      if (!a.ok) return a
+      const d = await downloadDeck(a.data.token, DECK_ID)
+      if (!d.ok) return { ok: false, error: d.error === 'offline' ? 'offline' : 'mazo_inexistente' }
+      const full = buildFullContent(DECK_ID, d.data.contenido)
+      if (!full) return { ok: false, error: 'mazo_inexistente' }
+      const access: AccessRecord = { token: a.data.token, mazos: a.data.mazos, pedido: pedido.trim().replace(/^#/, ''), lastCheck: Date.now() }
+      const ok = await safeWrite(async () => {
+        await ownedWrite(TAB_ID, [db.settings, db.content], async () => {
+          await db.content.put({ key: CONTENT_KEY, value: d.data.contenido })
+          await db.settings.put({ key: 'access', value: access })
+        })
+        await reconcileContent(TAB_ID, full.deck.id, full.contentVersion, new Set(full.questions.map((q) => q.id)), new Set(full.closing.map((c) => c.id)))
+      }, 'Activamos el mazo, pero no pudimos guardarlo en este dispositivo. Si cierran la app, van a tener que activar de nuevo.')
+      void ok
+      set({ access, content: full })
+      return { ok: true }
+    },
+
+    async unlockFromSample() {
+      // Desde la muestra agotada: cierra el encuentro (reflexión incluida) y después va a Activar.
+      set({ afterClosing: 'activar' })
+      if (await get().dispatch({ type: 'requestFinish' })) await get().dispatch({ type: 'confirmFinish' })
+    },
+
+    async revalidate() {
+      const s = get()
+      if (!s.access || s.session || s.saved) return
+      if (Date.now() - s.access.lastCheck < REVALIDATE_MS) return
+      const r = await checkStatus(s.access.token)
+      if (r.ok && r.data.activa) {
+        const access = { ...s.access, mazos: r.data.mazos, lastCheck: Date.now() }
+        set({ access })
+        await safeWrite(() => setSetting(TAB_ID, 'access', access), null)
+        return
+      }
+      // Revocado (reembolso, contracargo o acceso inválido): vuelve a la muestra; favoritas e historial se conservan.
+      if ((r.ok && !r.data.activa) || (!r.ok && (r.error === 'sin_acceso' || r.error === 'revocada'))) {
+        await safeWrite(
+          () =>
+            ownedWrite(TAB_ID, [db.settings, db.content], async () => {
+              await db.settings.delete('access')
+              await db.content.delete(CONTENT_KEY)
+            }),
+          null,
+        )
+        set({ access: null, content: loadSampleContent(DECK_ID) })
+        get().showToast('El acceso al mazo completo ya no está activo en este dispositivo.')
+      }
+      // Sin conexión u otro error: se reintenta en la próxima apertura.
     },
 
     showToast(msg) {

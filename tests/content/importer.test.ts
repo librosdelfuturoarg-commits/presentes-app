@@ -40,6 +40,10 @@ describe('importador de contenido', () => {
     expect(r.questions[0].levelId).toBe('acercarnos')
   })
 
+  it('frena si un texto con coma quedó sin comillas', () => {
+    expect(() => importClosing('id,texto,estado\nPAR-C-000001,Antes de terminar, cuéntense algo.,activa\n', [], opts)).toThrow(/más columnas/)
+  })
+
   it('reflexiones con prefijo propio', () => {
     const r = importClosing('id,texto\n,Gracias por este rato.\n', [], opts)
     expect(r.closing[0].id).toBe('PAR-C-000001')

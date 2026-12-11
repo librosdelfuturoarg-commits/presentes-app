@@ -8,7 +8,8 @@ import {
   type SessionState,
 } from '../../src/engine/engine'
 import type { ClosingPhrase, LevelId, ModeConfig, Question } from '../../src/types'
-import { loadDeckContent } from '../../src/services/content'
+import { loadSampleContent } from '../../src/services/content'
+import { fullContent } from '../fullContent'
 import { normalizeNames } from '../../src/utils/names'
 
 const LEVELS: LevelId[] = ['descubrir', 'acercarnos', 'profundizar']
@@ -92,16 +93,27 @@ class Harness {
 
 describe('contenido', () => {
   it('el contenido provisorio valida con 30 preguntas y 10 reflexiones', () => {
-    const c = loadDeckContent('parejas-soft')
+    const c = fullContent()
     expect(c.questions).toHaveLength(30)
     expect(c.closing).toHaveLength(10)
     for (const l of LEVELS) expect(c.questions.filter((x) => x.levelId === l)).toHaveLength(10)
   })
 })
 
+describe('muestra gratis', () => {
+  it('trae 5 preguntas de Descubrir y un solo nivel', () => {
+    const s = loadSampleContent('parejas-soft')
+    expect(s.sample).toBe(true)
+    expect(s.deck.levels).toEqual(['descubrir'])
+    expect(s.questions).toHaveLength(5)
+    expect(s.questions.every((q) => q.levelId === 'descubrir')).toBe(true)
+    expect(s.closing.length).toBeGreaterThan(0)
+  })
+})
+
 describe('nombres', () => {
   it('vacíos usan genéricos, iguales se numeran, recorta y limita a 25', () => {
-    expect(normalizeNames(['', ' '])).toEqual(['Persona 1', 'Persona 2'])
+    expect(normalizeNames(['', ' '])).toEqual(['Jugador 1', 'Jugador 2'])
     expect(normalizeNames(['Sofi', 'Sofi '])).toEqual(['Sofi 1', 'Sofi 2'])
     expect(normalizeNames(['  Ana  ', 'x'.repeat(30)])[1]).toHaveLength(25)
   })
@@ -267,6 +279,12 @@ describe('modo manual', () => {
     expect(h.level(h.state.questionId)).toBe('profundizar')
   })
 
+  it('el cambio de nivel solo se acepta con la pregunta en pantalla', () => {
+    const h = new Harness({ type: 'manual', level: 'descubrir' }, bank(5))
+    expect(h.state.phase).toBe('transition')
+    expect(h.do({ type: 'selectLevel', level: 'profundizar' }).accepted).toBe(false)
+  })
+
   it('nivel agotado permite cambiar a otro disponible', () => {
     const h = new Harness({ type: 'manual', level: 'descubrir' }, bank(1))
     h.playOne()
@@ -333,6 +351,23 @@ describe('finalizar y cierre', () => {
 })
 
 describe('recuperación', () => {
+  it('al retomar en una pregunta, el bloqueo de 3 s vuelve a empezar', () => {
+    const h = new Harness({ type: 'aleatorio' })
+    h.do({ type: 'continue' })
+    h.now += 60_000 // el encuentro quedó guardado y se retoma mucho después
+    expect(h.do({ type: 'resume' }).effects).toEqual([])
+    expect(h.do({ type: 'next' }).accepted).toBe(false)
+    h.now += NEXT_LOCK_MS
+    expect(h.do({ type: 'next' }).accepted).toBe(true)
+  })
+
+  it('retomar fuera de una pregunta no cambia nada', () => {
+    const h = new Harness({ type: 'aleatorio' })
+    const before = h.state
+    h.do({ type: 'resume' })
+    expect(h.state).toEqual(before)
+  })
+
   it('el estado serializado reanuda exactamente la misma pregunta y turno', () => {
     const h = new Harness({ type: 'progresivo', interval: 3 }, bank(5))
     h.playOne()

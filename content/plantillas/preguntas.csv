@@ -1,31 +1,31 @@
 id,nivel,texto,etiquetas,estado
-PAR-000001,Descubrir,¿Qué cosa de tu infancia todavía te hace sonreír cuando la recordás?,infancia,activa
-PAR-000002,Descubrir,"Si mañana tuviéramos el día libre y sin planes, ¿cómo te gustaría que lo pasemos?",planes,activa
-PAR-000003,Descubrir,¿Qué canción te transporta a un momento puntual de tu vida?,música,activa
-PAR-000004,Descubrir,¿Cuál es la comida que te devuelve a tu casa de cuando eras chico o chica?,comida|infancia,activa
-PAR-000005,Descubrir,¿Qué te gustaría aprender este año si el tiempo no fuera un problema?,deseos,activa
-PAR-000006,Descubrir,¿Cuál fue el último lugar donde sentiste que el tiempo se frenaba?,lugares,activa
-PAR-000007,Descubrir,¿Qué costumbre tuya te parece rara pero no pensás cambiar?,humor,activa
-PAR-000008,Descubrir,"Si pudieras volver a vivir un día de los últimos meses, ¿cuál elegirías?",recuerdos,activa
-PAR-000009,Descubrir,¿Qué persona te enseñó algo que usás todos los días sin darte cuenta?,vínculos,activa
-PAR-000010,Descubrir,¿Qué plan simple te hace feliz aunque se repita mil veces?,planes,activa
-PAR-000011,Acercarnos,¿Qué fue lo primero que te llamó la atención de mí?,nosotros,activa
-PAR-000012,Acercarnos,¿En qué momento sentiste que lo nuestro iba en serio?,nosotros,activa
-PAR-000013,Acercarnos,"¿Qué gesto mío, aunque sea chiquito, te hace sentir cuidado o cuidada?",cuidado,activa
-PAR-000014,Acercarnos,¿Qué recuerdo nuestro te gustaría que no se nos olvide nunca?,recuerdos|nosotros,activa
-PAR-000015,Acercarnos,¿Qué cosa nueva te gustaría que probemos juntos este año?,planes|nosotros,activa
-PAR-000016,Acercarnos,¿Cuándo fue la última vez que te reíste tanto conmigo que te dolió la panza?,humor|nosotros,activa
-PAR-000017,Acercarnos,¿Qué aprendiste de mí que antes no sabías de vos?,aprendizaje,activa
-PAR-000018,Acercarnos,"¿Qué parte de nuestra rutina disfrutás más, aunque no lo digas?",rutina,activa
-PAR-000019,Acercarnos,¿Qué necesitás de mí en los días en que estás cansado o cansada?,cuidado,activa
-PAR-000020,Acercarnos,"Si tuvieras que contarle a alguien cómo somos como pareja, ¿qué le dirías?",nosotros,activa
-PAR-000021,Profundizar,¿Qué miedo tuyo te gustaría que yo entienda un poco mejor?,vulnerabilidad,activa
-PAR-000022,Profundizar,¿Qué momento difícil te cambió la forma de querer?,historia,activa
-PAR-000023,Profundizar,"¿Qué te gustaría que nunca dejemos de hacer, pase lo que pase?",nosotros|futuro,activa
-PAR-000024,Profundizar,¿Hay algo que te cueste pedirme? ¿Qué te ayudaría a hacerlo?,comunicación,activa
-PAR-000025,Profundizar,¿Qué versión de vos te gustaría que conozca más?,identidad,activa
-PAR-000026,Profundizar,¿Cómo te imaginás un día cualquiera nuestro dentro de diez años?,futuro,activa
-PAR-000027,Profundizar,"¿Qué heredaste de tu familia que querés cuidar, y qué preferís soltar?",familia,activa
-PAR-000028,Profundizar,¿En qué momento te sentiste más acompañado o acompañada por mí?,nosotros,activa
-PAR-000029,Profundizar,¿Qué sueño tuyo todavía no me contaste del todo?,deseos,activa
-PAR-000030,Profundizar,¿Qué te gustaría agradecerme que quizás nunca te salió decir?,gratitud,activa
+PAR-000001,Descubrir,¿Qué pequeña travesura de tu infancia todavía te causa gracia?,infancia|humor,activa
+PAR-000002,Descubrir,¿Qué aroma tiene el poder de teletransportarte a un momento de tu vida?,sentidos|recuerdos,activa
+PAR-000003,Descubrir,¿Qué habilidad completamente innecesaria te encantaría dominar?,habilidades|imaginación,activa
+PAR-000004,Descubrir,¿Qué comida de tu infancia te gustaría volver a probar exactamente como la recordás?,infancia|comida,activa
+PAR-000005,Descubrir,¿Qué objeto cotidiano de tu casa tiene una historia que vale la pena contar?,objetos|historias,activa
+PAR-000006,Descubrir,¿Qué pequeña costumbre tuya podría resultar inexplicable para alguien que recién te conoce?,costumbres|humor,activa
+PAR-000007,Descubrir,¿Qué lugar que conociste terminó sorprendiéndote mucho más de lo que esperabas?,viajes|sorpresas,activa
+PAR-000008,Descubrir,¿Qué canción podría formar parte de la banda sonora de una etapa de tu vida?,música|recuerdos,activa
+PAR-000009,Descubrir,¿Cómo sería un día perfecto en el que no tuvieras ninguna obligación?,tiempo libre|bienestar,activa
+PAR-000010,Descubrir,¿Qué invento absurdo haría tu vida cotidiana mucho más divertida?,creatividad|cotidiano,activa
+PAR-000011,Acercarnos,¿Qué detalle de nuestros primeros encuentros recordás con especial cariño?,comienzos|recuerdos,activa
+PAR-000012,Acercarnos,¿Qué pequeño gesto mío tiene un efecto en vos que quizás no imagino?,cuidado|gestos,activa
+PAR-000013,Acercarnos,¿Qué momento cotidiano nuestro te gustaría convertir en una tradición?,cotidiano|rituales,activa
+PAR-000014,Acercarnos,¿Qué anécdota nuestra contarías para explicar cómo somos en pareja?,historias|identidad,activa
+PAR-000015,Acercarnos,¿Qué descubriste sobre mí que no hubieras imaginado cuando nos conocimos?,descubrimiento|percepción,activa
+PAR-000016,Acercarnos,¿Qué necesitás de mí en un día de mucho cansancio?,cuidado|apoyo,activa
+PAR-000017,Acercarnos,¿En qué situación sentiste que funcionamos especialmente bien como equipo?,complicidad|equipo,activa
+PAR-000018,Acercarnos,¿Qué frase mía escuchaste tantas veces que ya merece su propia remera?,humor|costumbres,activa
+PAR-000019,Acercarnos,¿Qué plan sencillo te gustaría que hiciéramos con más frecuencia?,planes|tiempo compartido,activa
+PAR-000020,Acercarnos,¿Qué escena de nuestra historia te gustaría tener grabada para poder volver a verla?,memoria compartida|historias,activa
+PAR-000021,Profundizar,¿Qué parte de tu forma de ser te llevó mucho tiempo aprender a aceptar?,identidad|aceptación,activa
+PAR-000022,Profundizar,¿Qué sueño personal te gustaría que yo entendiera mejor?,sueños|comprensión,activa
+PAR-000023,Profundizar,¿Qué te cuesta poner en palabras cuando necesitás apoyo?,vulnerabilidad|comunicación,activa
+PAR-000024,Profundizar,¿Qué aspecto de nuestra relación te gustaría que el paso del tiempo nunca cambiara?,futuro|vínculo,activa
+PAR-000025,Profundizar,¿Qué miedo te gustaría que ocupe menos espacio en tus decisiones?,miedos|decisiones,activa
+PAR-000026,Profundizar,¿Qué aprendiste sobre el amor que hoy entendés de una manera diferente?,amor|aprendizaje,activa
+PAR-000027,Profundizar,¿En qué momentos sentís que podés mostrarte tal como sos conmigo?,confianza|autenticidad,activa
+PAR-000028,Profundizar,¿Qué parte de tu vida sentís que merece más tiempo del que le dedicás actualmente?,prioridades|deseos,activa
+PAR-000029,Profundizar,¿Qué te gustaría que aprendiéramos a conversar con mayor naturalidad?,comunicación|crecimiento,activa
+PAR-000030,Profundizar,¿Qué imagen de nuestro futuro te gustaría que algún día se convirtiera en un recuerdo?,futuro|proyectos,activa
