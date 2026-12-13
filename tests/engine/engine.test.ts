@@ -120,6 +120,12 @@ describe('nombres', () => {
 })
 
 describe('turnos y bloqueo', () => {
+  it('el tamaño de letra inicial es el más chico (normal) y se conserva el elegido', () => {
+    const h = new Harness({ type: 'fijo', level: 'descubrir' })
+    expect(h.state.fontSize).toBe('pequeno')
+    h.do({ type: 'setFontSize', size: 'grande' })
+    expect(h.state.fontSize).toBe('grande')
+  })
   it('empieza en transición y alterna al avanzar', () => {
     const h = new Harness({ type: 'fijo', level: 'descubrir' })
     expect(h.state.phase).toBe('transition')

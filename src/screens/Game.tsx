@@ -7,7 +7,7 @@ import { LEVEL_LABEL, LEVEL_ORDER, type FontSize, type LevelId } from '../types'
 import { SharePreview } from './Share'
 
 const NEXT_SIZE: Record<FontSize, FontSize> = { pequeno: 'medio', medio: 'grande', grande: 'pequeno' }
-const SIZE_LABEL: Record<FontSize, string> = { pequeno: 'pequeño', medio: 'mediano', grande: 'grande' }
+const SIZE_LABEL: Record<FontSize, string> = { pequeno: 'normal', medio: 'mediano', grande: 'grande' }
 
 function useWakeLock(active: boolean) {
   useEffect(() => {
@@ -82,9 +82,12 @@ function nameSize(name: string) {
 
 function Transition({ session }: { session: SessionState }) {
   const dispatch = useApp((s) => s.dispatch)
+  const content = useApp((s) => s.content)!
   const name = session.players[session.turn].name
+  const other = session.players[session.turn === 0 ? 1 : 0].name
+  const level = content.questions.find((q) => q.id === session.questionId)?.levelId ?? 'descubrir'
   return (
-    <main className="screen page transition fade" key={session.questionId}>
+    <main className={`screen page transition fade lvc-${level}`} key={session.questionId}>
       <Quotes variant="transition" />
       <div className="logo-row">
         <Logo />
@@ -97,11 +100,11 @@ function Transition({ session }: { session: SessionState }) {
               {name}
             </span>
             <svg width="200" height="12" viewBox="0 0 200 12" aria-hidden="true" focusable="false" style={{ maxWidth: '100%' }}>
-              <path d="M4 7c55-6 130-6 192-2" fill="none" stroke="#ffca48" strokeWidth="6" strokeLinecap="round" />
+              <path d="M4 7c55-6 130-6 192-2" fill="none" style={{ stroke: 'var(--lv-line)' }} strokeWidth="6" strokeLinecap="round" />
             </svg>
           </span>
         </h1>
-        <p className="pass">Pasale el celular</p>
+        <p className="pass">(contesta {other})</p>
       </div>
       <div className="actions single clear">
         <button className="btn primary" onClick={() => dispatch({ type: 'continue' })}>
@@ -123,6 +126,7 @@ function Card({ session }: { session: SessionState }) {
 
   const question = content.questions.find((q) => q.id === session.questionId)!
   const name = session.players[session.turn].name
+  const other = session.players[session.turn === 0 ? 1 : 0].name
   const isFav = favorites.some((f) => f.questionId === question.id)
   const unlocked = canSkipNext(session, Date.now())
   const manual = session.mode.type === 'manual'
@@ -142,13 +146,13 @@ function Card({ session }: { session: SessionState }) {
     </>
   )
   return (
-    <main className={`screen page m32 card fade fs-${session.fontSize}`} key={question.id}>
+    <main className={`screen page m32 card fade fs-${session.fontSize} lvc-${level}`} key={question.id}>
       <Quotes variant="card" />
       <div className="logo-row">
         <Logo />
       </div>
       <p className="turn caps">
-        Le toca a <strong>{name}</strong>
+        Le toca a <strong>{name}</strong> <span className="answers">(contesta {other})</span>
       </p>
 
       <div className="question-area">

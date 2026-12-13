@@ -12,6 +12,13 @@ Basado en el lienzo «Presentes · Pantallas del juego» aprobado por Alexis.
 - Cierre: azul #1c2d9e, comillas al 35 %, «Siempre hay algo más por descubrir…» a mitad de camino entre la reflexión y el botón.
 - Favoritas: «Nuestras cartas favoritas», filtros en color de nivel, tarjetas con comillas por color, estado vacío nuevo, botón «Volver».
 - Pruebas E2E actualizadas a los textos nuevos; los tres navegadores y axe en verde.
+- Devolución de la vista previa (13/12/2026):
+  - Bienvenida: «Activen el modo “No molestar” en su celu».
+  - Selección: «Mamá y Papá»; el botón «Nuestras cartas favoritas» queda fijo abajo y la lista pasa por detrás con un difuminado (excepción aprobada al «sin degradados»). Corrige que la franja de botones no quedara fija en ninguna pantalla (`overflow: clip` en `.screen`).
+  - Carta: tamaños de letra 32 (inicial) → 38 → 44 px; «LE TOCA A SOFÍA (CONTESTA JUAN)».
+  - Transición: «(contesta Juan)» en lugar de «Pasale el celular».
+  - Carta y Transición: subrayado del nombre, puntos del logo y comillas de fondo en el color del nivel en juego (o del que viene).
+  - Configuración: el contador del modo Progresivo en DM Sans.
 - Administración del acceso pago en `#admin` (`/api/admin`, protegida con `ADMIN_SECRET`): ver una compra por número de pedido, liberar sus dispositivos y borrar el freno de intentos. Solo toca la lista de dispositivos de ese pedido; favoritas e historial siguen en cada dispositivo. Frena la fuerza bruta (10 claves incorrectas por hora). 6 pruebas del servidor y 1 E2E nuevas.
 
 ## Producción — 2026-12-11

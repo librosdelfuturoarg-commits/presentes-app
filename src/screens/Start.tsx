@@ -26,7 +26,7 @@ export function Welcome() {
         </h1>
         <p className="lead">
           <strong>
-            <em>Activen el modo “No molestar”</em>
+            <em>Activen el modo “No molestar” en su celu</em>
           </strong>
           , acomódense y compartan algunas historias.
         </p>
@@ -160,7 +160,7 @@ export function Select() {
         </button>
       </footer>
       <div className="spacer-top" />
-      <div className="actions single divided">
+      <div className="actions single fade-top">
         <button className="btn primary" onClick={() => go('favorites')}>
           <Heart size={20} fill="#ff7859" color="#ff7859" aria-hidden="true" /> Nuestras cartas favoritas
         </button>
