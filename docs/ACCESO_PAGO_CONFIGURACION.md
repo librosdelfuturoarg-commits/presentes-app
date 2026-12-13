@@ -35,5 +35,27 @@ Pasarle a Claude el **id del producto** «Parejas» de la tienda de Presentes. C
 
 ## Soporte
 
-- **Para liberar dispositivos o corregir un email mal escrito en una compra,** pedírselo a Claude con el número de pedido. La herramienta interna está en el plan (docs/ACCESO_PAGO.md §9).
+### Pantalla de administración (`#admin`)
+
+Sirve para ayudar a un comprador (o para destrabar las compras de prueba) sin tocar Netlify Blobs a mano. Solo actúa sobre la compra del número de pedido indicado y nunca toca los datos del juego, que viven en cada dispositivo.
+
+**Configuración (una sola vez):** en Netlify, proyecto **app.presentes.com.ar** → **Project configuration → Environment variables → Add a variable**:
+
+| Variable | Qué poner | Importante |
+|---|---|---|
+| `ADMIN_SECRET` | Una clave larga al azar (32 caracteres o más; mínimo 16). Generarla con un gestor de contraseñas y guardarla ahí. | Es la clave para entrar a la administración. Si falta, la administración queda apagada. |
+
+Marcarla como secreta, con el alcance de Functions, y después **Deploys → Trigger deploy → Deploy site**. No pegarla en chats, documentos ni en el código.
+
+**Uso:** abrir `https://app.presentes.com.ar/#admin`, escribir la clave y el número de pedido. El email es opcional: si se completa, la pantalla dice si coincide con el de la compra (útil cuando alguien no puede activar).
+
+- **Ver estado:** si la compra está activa, reembolsada o en contracargo, qué mazos incluye y cuántos dispositivos la activaron (máximo 2), con fechas.
+- **Liberar dispositivos:** vacía la lista de dispositivos de ese pedido, para que se pueda activar de nuevo (por ejemplo, alguien que cambió de celular). Los dispositivos que ya la tenían vuelven a la muestra gratis en su próximo control (hasta 7 días) y tienen que activarla otra vez. **Sus favoritas, historial y nombres no se borran:** reaparecen al volver a activar. Las demás compras de esa persona (otros pedidos) no se tocan.
+- **Borrar el freno de intentos:** si alguien probó muchas veces con datos incorrectos y quedó frenado, reinicia el contador de ese pedido.
+
+La clave se usa solo mientras la pantalla está abierta: no se guarda en el dispositivo. Después de 10 claves incorrectas desde la misma conexión, la administración se frena por una hora.
+
+### Otros
+
+- **Para corregir un email mal escrito en una compra,** pedírselo a Claude con el número de pedido (todavía no está en la pantalla de administración).
 - **Netlify → Logs → Functions** muestra cada aviso recibido. Nunca muestra emails ni claves.

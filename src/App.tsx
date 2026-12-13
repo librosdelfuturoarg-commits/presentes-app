@@ -8,6 +8,7 @@ import { Game } from './screens/Game'
 import { Favorites } from './screens/Favorites'
 import { Feedback } from './screens/Feedback'
 import { Activate } from './screens/Activate'
+import { Admin } from './screens/Admin'
 
 function OtherTab() {
   const takeOver = useApp((s) => s.takeOver)
@@ -84,6 +85,7 @@ export default function App() {
       const st = useApp.getState()
       if (!st.ready || st.screen === 'game' || st.screen === 'otherTab') return
       if (location.hash === '#feedback') st.go('feedback')
+      if (location.hash === '#admin') st.go('admin')
       if (location.hash === '#activar' && st.content?.sample) st.go('activar')
     }
     window.addEventListener('hashchange', onHash)
@@ -117,6 +119,7 @@ export default function App() {
       {screen === 'otherTab' && <OtherTab />}
       {screen === 'feedback' && <Feedback />}
       {screen === 'activar' && <Activate />}
+      {screen === 'admin' && <Admin />}
       <Toasts />
     </>
   )

@@ -25,7 +25,7 @@ import { acquireOwnership, onOwnershipLost, TAB_ID } from '../services/tabLock'
 import type { DeckContent, ModeConfig } from '../types'
 import { normalizeNames } from '../utils/names'
 
-export type Screen = 'welcome' | 'recover' | 'select' | 'config' | 'game' | 'favorites' | 'otherTab' | 'feedback' | 'activar'
+export type Screen = 'welcome' | 'recover' | 'select' | 'config' | 'game' | 'favorites' | 'otherTab' | 'feedback' | 'activar' | 'admin'
 
 export interface AccessRecord {
   token: string
@@ -260,7 +260,8 @@ export const useApp = create<AppState>((set, get) => {
             })
         }
         const hash = typeof location !== 'undefined' ? location.hash : ''
-        const deep: Screen | null = hash === '#feedback' ? 'feedback' : hash === '#activar' && content.sample ? 'activar' : null
+        const deep: Screen | null =
+          hash === '#feedback' ? 'feedback' : hash === '#admin' ? 'admin' : hash === '#activar' && content.sample ? 'activar' : null
         set({
           ready: true,
           ...(deep ? { screen: deep } : {}),

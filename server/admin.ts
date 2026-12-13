@@ -1,0 +1,89 @@
+/**
+ * Administración del acceso pago: soporte a compradores (docs/ACCESO_PAGO.md).
+ * Protegida con ADMIN_SECRET (variable de entorno de Netlify, nunca en el código ni en el frontend).
+ * Solo toca la compra del pedido indicado: nunca datos del juego, que viven en el dispositivo.
+ */
+import { emailHash, normalizeOrder, RATE, safeEqual, type Env, type KV, type Purchase } from './core'
+
+export type AdminAction = 'ver' | 'liberar' | 'reintentos'
+export type AdminError = 'sin_configurar' | 'no_autorizado' | 'demasiados_intentos' | 'datos_invalidos' | 'no_encontrada'
+
+export interface AdminView {
+  pedido: string
+  estado: Purchase['estado']
+  mazos: string[]
+  prueba: boolean
+  creada: string
+  dispositivos: { alta: string; ultimo: string }[]
+  emailCoincide?: boolean
+}
+
+export interface AdminResult {
+  status: number
+  body: ({ ok: true } & Partial<AdminView> & { accion: AdminAction }) | { ok: false; error: AdminError }
+}
+
+/** Claves de administración incorrectas permitidas por IP y por hora. */
+export const ADMIN_MAX_FAILS = 10
+
+const fail = (status: number, error: AdminError): AdminResult => ({ status, body: { ok: false, error } })
+
+const view = (pedido: string, rec: Purchase): AdminView => ({
+  pedido,
+  estado: rec.estado,
+  mazos: rec.mazos,
+  prueba: rec.prueba,
+  creada: rec.creada,
+  dispositivos: rec.dispositivos.map(({ alta, ultimo }) => ({ alta, ultimo })),
+})
+
+export async function handleAdmin(
+  input: { accion?: unknown; pedido?: unknown; email?: unknown },
+  auth: string,
+  ip: string,
+  adminSecret: string | undefined,
+  env: Env,
+  kv: KV,
+  now: Date,
+): Promise<AdminResult> {
+  if (!adminSecret || adminSecret.length < 16) return fail(500, 'sin_configurar')
+
+  // Freno de fuerza bruta: solo cuentan las claves incorrectas.
+  const t = now.getTime()
+  const failKey = `intentos/admin/${ip}`
+  const fails = (await kv.get<{ start: number; n: number }>(failKey)) ?? { start: t, n: 0 }
+  const cur = t - fails.start > RATE.windowMs ? { start: t, n: 0 } : fails
+  if (cur.n >= ADMIN_MAX_FAILS) return fail(429, 'demasiados_intentos')
+  const token = auth.replace(/^Bearer\s+/i, '')
+  if (!token || !safeEqual(token, adminSecret)) {
+    await kv.set(failKey, { start: cur.start, n: cur.n + 1 })
+    return fail(401, 'no_autorizado')
+  }
+
+  const accion = input.accion
+  const pedido = typeof input.pedido === 'string' || typeof input.pedido === 'number' ? normalizeOrder(input.pedido) : ''
+  if ((accion !== 'ver' && accion !== 'liberar' && accion !== 'reintentos') || !pedido || pedido.length > 40)
+    return fail(400, 'datos_invalidos')
+
+  if (accion === 'reintentos') {
+    // Reinicia el contador de intentos de activación de este pedido (el de la IP del comprador vence solo en 1 hora).
+    await kv.set(`intentos/pedido/${pedido}`, { start: 0, n: 0 })
+    return { status: 200, body: { ok: true, accion, pedido } }
+  }
+
+  const key = `compras/${pedido}`
+  const rec = await kv.get<Purchase>(key)
+  if (!rec) return fail(404, 'no_encontrada')
+
+  if (accion === 'liberar') {
+    // Solo se vacía la lista de dispositivos: estado, mazos y eventos de la compra no cambian.
+    rec.dispositivos = []
+    rec.eventos = [...rec.eventos, `admin:liberar:${now.toISOString()}`].slice(-50)
+    await kv.set(key, rec)
+  }
+
+  const out: AdminView = view(pedido, rec)
+  const email = typeof input.email === 'string' ? input.email.trim() : ''
+  if (email) out.emailCoincide = !!rec.emailHash && safeEqual(rec.emailHash, emailHash(email, env.EMAIL_PEPPER))
+  return { status: 200, body: { ok: true, accion, ...out } }
+}
