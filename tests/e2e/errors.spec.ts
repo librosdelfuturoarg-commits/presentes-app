@@ -2,7 +2,7 @@ import { expect, test, type Page } from './fixtures'
 
 async function startGame(page: Page) {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
   await page.getByRole('button', { name: 'Jugar' }).click()
   await page.getByRole('radio', { name: /Aleatorio/ }).click()
   await page.getByRole('button', { name: 'Comenzar encuentro' }).click()
@@ -48,7 +48,7 @@ test.describe('almacenamiento', () => {
         }
     })
     await page.goto('/')
-    await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+    await page.getByRole('button', { name: 'Empezar', exact: true }).click()
     await expect(page.getByText('Este navegador no nos deja guardar datos.', { exact: false })).toBeVisible()
     // Sin almacenamiento no hay mazo descargado: se juega la muestra gratis (sin elegir modo).
     await page.getByRole('button', { name: /Probar gratis/ }).click()
@@ -72,7 +72,7 @@ test.describe('almacenamiento', () => {
       }
     })
     await page.goto('/')
-    await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+    await page.getByRole('button', { name: 'Empezar', exact: true }).click()
     await page.getByRole('button', { name: 'Jugar' }).click()
     await page.getByRole('radio', { name: /Aleatorio/ }).click()
     await page.evaluate(() => ((window as unknown as { __failWrites: boolean }).__failWrites = true))
@@ -103,9 +103,9 @@ test.describe('almacenamiento', () => {
       await expect(page.getByRole('button', { name: 'Quitar de favoritas' })).toBeVisible()
       await corruptSession(page, code)
       await page.reload()
-      await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+      await page.getByRole('button', { name: 'Empezar', exact: true }).click()
       await expect(page.getByRole('heading', { name: 'Elijan su próximo encuentro.' })).toBeVisible()
-      await page.getByRole('button', { name: /Nuestras favoritas/ }).click()
+      await page.getByRole('button', { name: /Nuestras cartas favoritas/ }).click()
       await expect(page.locator('.fav')).toHaveCount(1)
     })
   }

@@ -1,15 +1,13 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useApp } from '../store/useApp'
 
-/** Logo provisorio en texto. Reemplazar por el SVG aprobado cuando esté disponible. */
-export function Logo({ size = 'sm', tone = 'blue' }: { size?: 'sm' | 'lg'; tone?: 'blue' | 'white' | 'cream' }) {
+/** Logo de la app: «presentes» con un punto amarillo a cada lado (referencia aprobada en el lienzo). */
+export function Logo({ size = 'sm', tone = 'ink' }: { size?: 'sm' | 'lg'; tone?: 'ink' | 'cream' }) {
   return (
-    <span className={`logo ${size} ${tone === 'blue' ? '' : tone}`} aria-label="presentes" role="img">
+    <span className={`logo ${size === 'lg' ? 'lg' : ''} ${tone === 'cream' ? 'cream' : ''}`} aria-label="presentes" role="img">
+      <i aria-hidden="true" />
       <span aria-hidden="true">presentes</span>
-      <span className="dots" aria-hidden="true">
-        <i />
-        <i />
-      </span>
+      <i aria-hidden="true" />
     </span>
   )
 }

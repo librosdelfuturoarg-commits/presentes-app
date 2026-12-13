@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { ArrowRight, Minus, Plus } from "lucide-react";
 import { Logo } from "../components/ui";
 import { useApp } from "../store/useApp";
 import {
@@ -11,43 +11,78 @@ import {
 } from "../types";
 import { MAX_NAME, namesValid } from "../utils/names";
 
-const MODES: { type: ModeType; title: string; desc: string }[] = [
+const MODES: {
+  type: ModeType;
+  title: string;
+  desc: string;
+  tile: string;
+  stroke: string;
+  icon: string;
+}[] = [
   {
     type: "fijo",
     title: "Nivel fijo",
-    desc: "Juegan todo el encuentro en el nivel que elijan.",
+    desc: "Todas las preguntas son del mismo nivel.",
+    tile: "#ffca48",
+    stroke: "#101521",
+    icon: "M8 8h11v11H8zM5 16V5h11",
   },
   {
     type: "progresivo",
     title: "Progresivo",
-    desc: "Empiezan liviano y van profundizando de a poco.",
+    desc: "La profundidad aumenta de a poco.",
+    tile: "#ff7859",
+    stroke: "#101521",
+    icon: "M3 19h5v-5h5V9h5V4h3M3 19h18",
   },
   {
     type: "aleatorio",
     title: "Aleatorio",
-    desc: "Cada pregunta puede venir de cualquier nivel.",
+    desc: "Cada pregunta puede ser de un nivel diferente.",
+    tile: "#2346be",
+    stroke: "#fff8ed",
+    icon: "M3 7h4c5 0 6 10 11 10h3M18 14l3 3-3 3M3 17h4c2 0 3-2 4-4M14 7h4M18 4l3 3-3 3",
   },
   {
     type: "manual",
     title: "Manual",
-    desc: "Ustedes eligen el nivel y lo cambian cuando quieran.",
+    desc: "Ustedes deciden cuándo cambiar de nivel.",
+    tile: "#c8c3ba",
+    stroke: "#101521",
+    icon: "M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M8 16v4",
   },
 ];
 
+/** Preguntas por nivel en modo progresivo: 1 a 10, inicial 5 (Master §3). */
+const MIN_INTERVAL = 1;
+const MAX_INTERVAL = 10;
+
 function LevelPicker({
+  label,
   value,
   onChange,
 }: {
+  label: string;
   value: LevelId;
   onChange: (l: LevelId) => void;
 }) {
   return (
-    <div className="seg" role="group" aria-label="Nivel">
-      {LEVEL_ORDER.map((l) => (
-        <button key={l} aria-pressed={value === l} onClick={() => onChange(l)}>
-          {LEVEL_LABEL[l]}
-        </button>
-      ))}
+    <div className="mode-opts fade">
+      <span>
+        {label}: <strong>{LEVEL_LABEL[value]}</strong>
+      </span>
+      <div className="pills n3" role="group" aria-label="Nivel">
+        {LEVEL_ORDER.map((l) => (
+          <button
+            key={l}
+            className={`lv-pill ${l} ${value === l ? "" : "dim"}`}
+            aria-pressed={value === l}
+            onClick={() => onChange(l)}
+          >
+            {LEVEL_LABEL[l]}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -83,117 +118,127 @@ export function Config() {
   }
 
   return (
-    <main className="screen fade" style={{ gap: 28 }}>
+    <main className="screen page config fade">
       <div className="logo-row">
         <Logo />
       </div>
-      <h1 className="title">Configuren su encuentro.</h1>
+      <h1 className="sr-only">Configuren su encuentro</h1>
 
-      <section className="stack" aria-labelledby="names-h">
-        <h2 id="names-h" style={{ fontSize: 18 }}>
+      <section className="box" aria-labelledby="names-h">
+        <h2 id="names-h" className="caps">
           ¿Cómo se llaman?
         </h2>
-        {[0, 1].map((i) => (
-          <div className="field" key={i}>
-            <label htmlFor={`n${i}`}>Nombre {i + 1}</label>
-            <input
-              id={`n${i}`}
-              className="input"
-              value={names[i]}
-              maxLength={MAX_NAME}
-              autoComplete="off"
-              onChange={(e) => {
-                const next: [string, string] = [...names];
-                next[i] = e.target.value;
-                setNames(next);
-              }}
-            />
-          </div>
-        ))}
-        <p
-          className="small muted"
-          role={touched && !valid ? "alert" : undefined}
-          style={touched && !valid ? { color: "#b3261e" } : undefined}
-        >
-          Es opcional: completen los dos nombres o dejen los dos vacíos.
-        </p>
+        <div className="names">
+          {[0, 1].map((i) => (
+            <div key={i} style={{ display: "flex", minWidth: 0 }}>
+              <label htmlFor={`n${i}`} className="sr-only">
+                Nombre {i + 1}
+              </label>
+              <input
+                id={`n${i}`}
+                className="input"
+                placeholder={`Nombre ${i + 1} (opcional)`}
+                value={names[i]}
+                maxLength={MAX_NAME}
+                autoComplete="off"
+                onChange={(e) => {
+                  const next: [string, string] = [...names];
+                  next[i] = e.target.value;
+                  setNames(next);
+                }}
+              />
+            </div>
+          ))}
+        </div>
+        {touched && !valid && (
+          <p className="error" role="alert">
+            Completen los dos nombres o dejen los dos vacíos.
+          </p>
+        )}
       </section>
 
       {isSample ? (
-        <p className="banner">
+        <p className="banner" style={{ marginTop: 18 }}>
           Muestra gratis: 5 preguntas de Descubrir. El mazo completo tiene 30
           preguntas en tres niveles y cuatro formas de jugar.
         </p>
       ) : (
-        <section className="stack" aria-labelledby="mode-h">
-          <h2 id="mode-h" style={{ fontSize: 18 }}>
+        <section className="box" aria-labelledby="mode-h">
+          <h2 id="mode-h" className="caps">
             ¿Cómo quieren jugar?
           </h2>
-          <div
-            className="stack"
-            role="radiogroup"
-            aria-labelledby="mode-h"
-            style={{ gap: 10 }}
-          >
-            {MODES.map((m) => (
-              <button
-                key={m.type}
-                className="mode"
-                role="radio"
-                aria-checked={mode === m.type}
-                onClick={() => setMode(m.type)}
-              >
-                <strong>{m.title}</strong>
-                <span>{m.desc}</span>
-              </button>
-            ))}
+          <div className="mode-list" role="radiogroup" aria-labelledby="mode-h">
+            {MODES.map((m) => {
+              const on = mode === m.type;
+              return (
+                <div key={m.type} className={`mode-card ${on ? "on" : ""}`}>
+                  <button
+                    className="mode-btn"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => setMode(m.type)}
+                  >
+                    <span className="tile" aria-hidden="true" style={{ background: m.tile }}>
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={m.stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d={m.icon} />
+                      </svg>
+                    </span>
+                    <span className="txt">
+                      <strong>{m.title}</strong>
+                      <span>{m.desc}</span>
+                    </span>
+                    <span className="ring" aria-hidden="true" />
+                  </button>
+                  {on && (m.type === "fijo" || m.type === "manual") && (
+                    <LevelPicker
+                      label={m.type === "fijo" ? "Nivel del encuentro" : "Nivel para empezar"}
+                      value={level}
+                      onChange={setLevel}
+                    />
+                  )}
+                  {on && m.type === "progresivo" && (
+                    <div className="mode-opts fade">
+                      <span id="int-l">Preguntas por nivel</span>
+                      <div className="stepper" aria-labelledby="int-l">
+                        <button
+                          className="circle"
+                          aria-label="Menos"
+                          disabled={interval <= MIN_INTERVAL}
+                          onClick={() => setInterval(interval - 1)}
+                        >
+                          <Minus size={18} />
+                        </button>
+                        <output aria-live="polite">{interval}</output>
+                        <button
+                          className="circle"
+                          aria-label="Más"
+                          disabled={interval >= MAX_INTERVAL}
+                          onClick={() => setInterval(interval + 1)}
+                        >
+                          <Plus size={18} />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
           {touched && !mode && (
-            <p className="small" role="alert" style={{ color: "#b3261e" }}>
+            <p className="error" role="alert">
               Elijan una forma de jugar.
             </p>
-          )}
-          {(mode === "fijo" || mode === "manual") && (
-            <div className="field fade">
-              <label>
-                {mode === "fijo" ? "Nivel del encuentro" : "Nivel para empezar"}
-              </label>
-              <LevelPicker value={level} onChange={setLevel} />
-            </div>
-          )}
-          {mode === "progresivo" && (
-            <div className="field fade">
-              <label id="int-l">Preguntas por nivel</label>
-              <div className="stepper" aria-labelledby="int-l">
-                <button
-                  className="circle"
-                  aria-label="Menos"
-                  disabled={interval <= 1}
-                  onClick={() => setInterval(interval - 1)}
-                >
-                  <Minus size={18} />
-                </button>
-                <output aria-live="polite">{interval}</output>
-                <button
-                  className="circle"
-                  aria-label="Más"
-                  disabled={interval >= 10}
-                  onClick={() => setInterval(interval + 1)}
-                >
-                  <Plus size={18} />
-                </button>
-              </div>
-            </div>
           )}
         </section>
       )}
 
-      <div className="stack" style={{ gap: 8, marginTop: "auto" }}>
+      <div className="spacer-top" />
+      <div className="actions divided">
         <button className="btn primary" onClick={submit} aria-disabled={!ready}>
-          Comenzar encuentro
+          Comenzar encuentro <ArrowRight size={18} aria-hidden="true" />
         </button>
         <button className="btn-text" onClick={() => go("select")}>
-          Volver
+          <span aria-hidden="true">← </span>Volver
         </button>
       </div>
     </main>

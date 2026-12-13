@@ -8,19 +8,34 @@ import { WaitlistSheet } from './Waitlist'
 export function Welcome() {
   const enter = useApp((s) => s.enter)
   return (
-    <main className="screen welcome fade">
-      <div className="copy">
-        <div className="logo-row">
-          <Logo size="lg" />
-        </div>
-        <h1 className="title" style={{ marginTop: 40 }}>
-          Un ratito para estar presentes.
-        </h1>
-        <p className="lead muted">Activen el modo «No molestar», acomódense y compartan algunas historias.</p>
+    <main className="screen page m28 welcome fade">
+      <svg className="bubble" viewBox="0 0 210 160" aria-hidden="true" focusable="false">
+        <path d="M110 6c55 0 100 26 100 62s-45 62-100 62c-14 0-27-2-39-5L22 150l20-40C21 98 10 84 10 68 10 32 55 6 110 6z" fill="#ffca48" />
+      </svg>
+      <div className="logo-row">
+        <Logo />
       </div>
-      <button className="btn primary" onClick={enter}>
-        Comenzar
-      </button>
+      <div className="copy">
+        <span className="big-quote" aria-hidden="true">
+          “
+        </span>
+        <h1>
+          Un ratito para
+          <br />
+          estar presentes.
+        </h1>
+        <p className="lead">
+          <strong>
+            <em>Activen el modo “No molestar”</em>
+          </strong>
+          , acomódense y compartan algunas historias.
+        </p>
+      </div>
+      <div className="actions single clear">
+        <button className="btn primary" onClick={enter}>
+          Empezar
+        </button>
+      </div>
     </main>
   )
 }
@@ -75,62 +90,63 @@ export function Select() {
   const isSample = !!content?.sample
 
   return (
-    <main className="screen fade" style={{ gap: 24 }}>
+    <main className="screen page select fade">
       <div className="logo-row">
         <Logo />
       </div>
-      <h1 className="title">Elijan su próximo encuentro.</h1>
+      <h1 className="title select-title">Elijan su próximo encuentro.</h1>
       {!storageOk && (
-        <p className="banner">Este navegador no nos deja guardar datos. Pueden jugar igual, pero el progreso no se va a conservar.</p>
+        <p className="banner" style={{ marginBottom: 12 }}>
+          Este navegador no nos deja guardar datos. Pueden jugar igual, pero el progreso no se va a conservar.
+        </p>
       )}
-      <div className="stack">
+      <ul className="decks" aria-label="Sus mazos">
         {active.map((d) => (
-          <section key={d.id} className="deck active">
-            <span className="tag">{isSample ? 'Muestra gratis' : 'Disponible'}</span>
-            <h2 className="name">{d.name}</h2>
-            {d.description && <p>{d.description}</p>}
-            {isSample ? (
-              <>
-                <button className="btn yellow" onClick={() => go('config')}>
-                  Probar gratis · 5 preguntas
-                </button>
-                {d.buyUrl && (
-                  <a className="btn outline" style={{ borderColor: 'var(--cream)', color: 'var(--cream)', textDecoration: 'none' }} href={d.buyUrl} target="_blank" rel="noopener">
-                    Comprar el mazo completo
-                  </a>
-                )}
-                <button className="btn-text" style={{ color: 'var(--cream)' }} onClick={() => go('activar')}>
-                  Ya lo compré: activar
-                </button>
-              </>
-            ) : (
-              <button className="btn yellow" onClick={() => go('config')}>
-                Jugar
-              </button>
-            )}
-          </section>
-        ))}
-      </div>
-      <button className="btn outline" onClick={() => go('favorites')}>
-        <Heart size={18} aria-hidden="true" /> Nuestras favoritas
-      </button>
-      <div className="stack">
-        {future.map((d) => (
-          <section key={d.id} className="deck future">
-            <div className="row">
-              <div>
-                <h2 className="name">{d.name}</h2>
-                {d.subtitle && <p className="small muted">{d.subtitle}</p>}
-              </div>
-              <span className="tag muted">Próximamente</span>
+          <li key={d.id} className="deck-row owned">
+            <span className="q" aria-hidden="true">
+              “
+            </span>
+            <div className="info">
+              <h2 className="name">{d.name}</h2>
+              {isSample ? <span className="sub">Muestra gratis</span> : d.description && <span className="sub">{d.description}</span>}
             </div>
-            <button className="btn-text" style={{ justifySelf: 'start', paddingLeft: 0 }} onClick={() => setInfo({ id: d.id, name: d.name })}>
+            <button className="cta" onClick={() => go('config')} aria-label={isSample ? `Probar gratis ${d.name}: 5 preguntas` : `Jugar ${d.name}`}>
+              {isSample ? 'Probar gratis' : 'Jugar'}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {isSample && (
+        <div className="deck-extra">
+          {active[0]?.buyUrl && (
+            <a className="btn-text" href={active[0].buyUrl} target="_blank" rel="noopener" style={{ color: 'var(--ink)', display: 'inline-flex', alignItems: 'center' }}>
+              Comprar el mazo completo
+            </a>
+          )}
+          <button className="btn-text" onClick={() => go('activar')}>
+            Ya lo compré: activar
+          </button>
+        </div>
+      )}
+      <p className="caps muted others-label">Otros mazos disponibles</p>
+      <ul className="decks" aria-label="Próximos mazos">
+        {future.map((d) => (
+          <li key={d.id} className="deck-row">
+            <span className="q" aria-hidden="true">
+              “
+            </span>
+            <div className="info">
+              <h2 className="name">{d.name}</h2>
+              {d.subtitle && <span className="sub">{d.subtitle}</span>}
+              <span className="soon">Próximamente</span>
+            </div>
+            <button className="cta" onClick={() => setInfo({ id: d.id, name: d.name })} aria-label={`Quiero saber más sobre ${d.name}`}>
               Quiero saber más
             </button>
-          </section>
+          </li>
         ))}
-      </div>
-      <footer className="small muted" style={{ display: 'grid', gap: 6, paddingTop: 8 }}>
+      </ul>
+      <footer className="small muted select-footer">
         {installEvent && !installDismissed && !standalone && (
           <button className="btn-text" style={{ justifySelf: 'start', paddingLeft: 0 }} onClick={install}>
             Instalar Presentes en este dispositivo
@@ -143,6 +159,12 @@ export function Select() {
           Información
         </button>
       </footer>
+      <div className="spacer-top" />
+      <div className="actions single divided">
+        <button className="btn primary" onClick={() => go('favorites')}>
+          <Heart size={20} fill="#ff7859" color="#ff7859" aria-hidden="true" /> Nuestras cartas favoritas
+        </button>
+      </div>
       {about && (
         <Sheet title="Información" onClose={() => setAbout(false)}>
           <div className="stack" style={{ gap: 10 }}>

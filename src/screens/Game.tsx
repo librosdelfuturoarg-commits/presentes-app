@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Heart, Share2 } from 'lucide-react'
+import { ArrowRight, ChevronDown, Heart, Share2 } from 'lucide-react'
 import { Logo, Quotes, Sheet } from '../components/ui'
 import { useApp } from '../store/useApp'
 import { availableLevels, canSkipNext, eligible, levelHasQuestions, NEXT_LOCK_MS, type EngineContext, type SessionState } from '../engine/engine'
@@ -75,27 +75,40 @@ export function Game() {
   )
 }
 
+function nameSize(name: string) {
+  const n = name.length
+  return n <= 7 ? 76 : n <= 11 ? 58 : n <= 18 ? 44 : 36
+}
+
 function Transition({ session }: { session: SessionState }) {
   const dispatch = useApp((s) => s.dispatch)
   const name = session.players[session.turn].name
   return (
-    <div className="full-bg transition-bg">
-      <main className="screen transition fade" key={session.questionId}>
-        <Quotes variant="transition" />
-        <div className="logo-row" style={{ position: 'relative' }}>
-          <Logo tone="white" />
-        </div>
-        <h1 className="who" style={{ position: 'relative', fontWeight: 400 }}>
-          <span className="label" style={{ display: 'block' }}>Es el turno de</span>
-          <span className={`name ${name.length > 18 ? 'xlong' : name.length > 11 ? 'long' : ''}`} style={{ display: 'block' }}>
-            <span>{name}</span>
+    <main className="screen page transition fade" key={session.questionId}>
+      <Quotes variant="transition" />
+      <div className="logo-row">
+        <Logo />
+      </div>
+      <div className="who">
+        <h1 style={{ fontWeight: 400, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+          <span className="label">Ahora le toca a</span>
+          <span className="name-wrap">
+            <span className="name" style={{ fontSize: `clamp(32px, ${(nameSize(name) / 3.9).toFixed(1)}vw, ${nameSize(name)}px)` }}>
+              {name}
+            </span>
+            <svg width="200" height="12" viewBox="0 0 200 12" aria-hidden="true" focusable="false" style={{ maxWidth: '100%' }}>
+              <path d="M4 7c55-6 130-6 192-2" fill="none" stroke="#ffca48" strokeWidth="6" strokeLinecap="round" />
+            </svg>
           </span>
         </h1>
-        <button className="btn primary" style={{ position: 'relative' }} onClick={() => dispatch({ type: 'continue' })}>
+        <p className="pass">Pasale el celular</p>
+      </div>
+      <div className="actions single clear">
+        <button className="btn primary" onClick={() => dispatch({ type: 'continue' })}>
           Continuar <ArrowRight size={18} aria-hidden="true" />
         </button>
-      </main>
-    </div>
+      </div>
+    </main>
   )
 }
 
@@ -122,78 +135,75 @@ function Card({ session }: { session: SessionState }) {
     return () => window.clearTimeout(t)
   }, [unlocked, session.visibleAt])
 
+  const levelLabel = (
+    <>
+      <span className="sr-only">Nivel </span>
+      {LEVEL_LABEL[level]}
+    </>
+  )
   return (
-    <main className={`screen card fade fs-${session.fontSize}`} key={question.id}>
+    <main className={`screen page m32 card fade fs-${session.fontSize}`} key={question.id}>
       <Quotes variant="card" />
-      <div className="top">
-        <div className="logo-row">
-          <Logo />
-        </div>
-        <p className="turn">
-          Le toca a <strong className="mark">{name}</strong>
-        </p>
+      <div className="logo-row">
+        <Logo />
       </div>
+      <p className="turn caps">
+        Le toca a <strong>{name}</strong>
+      </p>
 
       <div className="question-area">
-        <h1 className="question" aria-live="polite">
-          {question.text}
-        </h1>
+        <div className="center-v">
+          <h1 className="question" aria-live="polite">
+            {question.text}
+          </h1>
+        </div>
       </div>
 
-      <div className="card-actions">
-        <div className="row">
-          {manual ? (
-            <button
-              className="level-chip"
-              onClick={() => setLevelSheet(true)}
-              aria-label={`Nivel ${LEVEL_LABEL[level]}. Tocar para cambiar el nivel de la próxima pregunta`}
-              style={{ textDecoration: 'underline', textUnderlineOffset: 4 }}
-            >
-              <span className={`sw lv-${level}`} aria-hidden="true" />
-              {LEVEL_LABEL[level]}
-              {pending && <span className="small muted">· sigue {LEVEL_LABEL[pending]}</span>}
-            </button>
-          ) : (
-            <span className="level-chip">
-              <span className={`sw lv-${level}`} aria-hidden="true" />
-              <span className="sr-only">Nivel </span>
-              {LEVEL_LABEL[level]}
-            </span>
-          )}
-          <div className="circles">
-            <button
-              className={`circle ${isFav ? 'on' : ''}`}
-              aria-pressed={isFav}
-              aria-label={isFav ? 'Quitar de favoritas' : 'Guardar en favoritas'}
-              onClick={() => toggleFavorite(question.id)}
-            >
-              <Heart size={20} fill={isFav ? 'currentColor' : 'none'} />
-            </button>
-            <button className="circle" aria-label="Compartir pregunta" onClick={() => setSharing(true)}>
-              <Share2 size={20} />
-            </button>
-            <button
-              className="circle"
-              aria-label={`Tamaño de letra: ${SIZE_LABEL[session.fontSize]}. Cambiar`}
-              onClick={() => dispatch({ type: 'setFontSize', size: NEXT_SIZE[session.fontSize] })}
-            >
-              Aa
-            </button>
-          </div>
-        </div>
+      <div className="card-tools">
+        {manual ? (
+          <button
+            className={`level-pill ${level}`}
+            onClick={() => setLevelSheet(true)}
+            aria-label={`Nivel ${LEVEL_LABEL[level]}. Tocar para cambiar el nivel de la próxima pregunta`}
+          >
+            {LEVEL_LABEL[level]} <ChevronDown size={16} aria-hidden="true" />
+          </button>
+        ) : (
+          <span className={`level-pill ${level}`}>{levelLabel}</span>
+        )}
+        {pending && <span className="pending">sigue {LEVEL_LABEL[pending]}</span>}
+        <span className="grow" />
+        <button
+          className="circle"
+          aria-label={`Tamaño de letra: ${SIZE_LABEL[session.fontSize]}. Cambiar`}
+          onClick={() => dispatch({ type: 'setFontSize', size: NEXT_SIZE[session.fontSize] })}
+        >
+          Aa
+        </button>
+        <button
+          className={`circle ${isFav ? 'fav-on' : ''}`}
+          aria-pressed={isFav}
+          aria-label={isFav ? 'Quitar de favoritas' : 'Guardar en favoritas'}
+          onClick={() => toggleFavorite(question.id)}
+        >
+          <Heart size={20} fill={isFav ? 'currentColor' : 'none'} />
+        </button>
+        <button className="circle" aria-label="Compartir pregunta" onClick={() => setSharing(true)}>
+          <Share2 size={20} />
+        </button>
+      </div>
+      <div className="actions">
         <button className="btn primary" disabled={!unlocked} aria-describedby={unlocked ? undefined : 'next-wait'} onClick={() => dispatch({ type: 'next' })}>
-          Siguiente pregunta
+          Siguiente pregunta <ArrowRight size={18} aria-hidden="true" />
         </button>
         {!unlocked && (
           <span id="next-wait" className="sr-only">
             Disponible en unos segundos.
           </span>
         )}
-        <div className="center">
-          <button className="btn-text" onClick={() => dispatch({ type: 'requestFinish' })}>
-            Finalizar encuentro
-          </button>
-        </div>
+        <button className="btn-text" onClick={() => dispatch({ type: 'requestFinish' })}>
+          Finalizar encuentro
+        </button>
       </div>
 
       {levelSheet && (
@@ -218,7 +228,7 @@ function Card({ session }: { session: SessionState }) {
                   }}
                 >
                   <strong style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span className={`sw lv-${l}`} style={{ width: 14, height: 14, borderRadius: 3, display: 'inline-block' }} />
+                    <span className={`sw lv-${l}`} aria-hidden="true" />
                     {LEVEL_LABEL[l]}
                   </strong>
                   {empty && <span>Todavía no tiene preguntas.</span>}
@@ -345,18 +355,23 @@ function Closing({ session }: { session: SessionState }) {
   const phrase = content.closing.find((c) => c.id === session.closingId)
   return (
     <div className="full-bg closing-bg">
-      <main className="screen closing fade">
+      <main className="screen page m32 closing fade">
         <Quotes variant="closing" />
-        <div className="logo-row" style={{ position: 'relative' }}>
+        <div className="logo-row">
           <Logo tone="cream" />
         </div>
-        <div style={{ position: 'relative' }}>
-          {phrase && <p className={`reflection ${phrase.text.length > 90 ? 'long' : ''}`}>{phrase.text}</p>}
-          <p className="tagline">Siempre hay algo más por descubrir.</p>
+        <div className="body">
+          <span className="gap" aria-hidden="true" />
+          {phrase && <p className="reflection">{phrase.text}</p>}
+          <span className="gap" aria-hidden="true" />
+          <p className="tagline">Siempre hay algo más por descubrir…</p>
+          <span className="gap" aria-hidden="true" />
         </div>
-        <button className="btn yellow" style={{ position: 'relative' }} onClick={() => dispatch({ type: 'completeClosing' })}>
-          Hasta el próximo encuentro
-        </button>
+        <div className="actions single clear">
+          <button className="btn yellow" onClick={() => dispatch({ type: 'completeClosing' })}>
+            Hasta el próximo encuentro
+          </button>
+        </div>
       </main>
     </div>
   )

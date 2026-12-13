@@ -2,7 +2,7 @@ import { expect, mockApi, seedAccess, test, type Page } from './fixtures'
 
 async function startGame(page: Page, mode: string) {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
   await page.getByRole('button', { name: 'Jugar' }).click()
   await page.getByLabel('Nombre 1').fill('Sofía')
   await page.getByLabel('Nombre 2').fill('Juan')
@@ -20,16 +20,16 @@ async function playOne(page: Page) {
 
 test('encuentro completo: transición, bloqueo, favorita, cierre', async ({ page }) => {
   await startGame(page, 'Aleatorio')
-  await expect(page.getByText('Es el turno de')).toBeVisible()
+  await expect(page.getByText('Ahora le toca a')).toBeVisible()
   await playOne(page)
   await page.getByRole('button', { name: /Continuar/ }).click()
   await page.getByRole('button', { name: 'Guardar en favoritas' }).click()
   await expect(page.getByRole('button', { name: 'Quitar de favoritas' })).toBeVisible()
   await page.getByRole('button', { name: 'Finalizar encuentro' }).click()
   await page.getByRole('button', { name: 'Sí, finalizar' }).click()
-  await expect(page.getByText('Siempre hay algo más por descubrir.')).toBeVisible()
+  await expect(page.getByText('Siempre hay algo más por descubrir…')).toBeVisible()
   await page.getByRole('button', { name: 'Hasta el próximo encuentro' }).click()
-  await page.getByRole('button', { name: /Nuestras favoritas/ }).click()
+  await page.getByRole('button', { name: /Nuestras cartas favoritas/ }).click()
   await expect(page.locator('.fav')).toHaveCount(1)
 })
 
@@ -58,7 +58,7 @@ test('recuperación exacta tras recargar', async ({ page }) => {
     )
     .toBe('question')
   await page.reload()
-  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
   await page.getByRole('button', { name: 'Retomar encuentro' }).click()
   await expect(page.locator('h1.question')).toHaveText(q!)
   await expect(page.locator('.turn strong')).toHaveText(turn!)
@@ -66,7 +66,7 @@ test('recuperación exacta tras recargar', async ({ page }) => {
 
 test('modo progresivo con intervalo 1 llega al mensaje de fin de recorrido', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
   await page.getByRole('button', { name: 'Jugar' }).click()
   await page.getByRole('radio', { name: /Progresivo/ }).click()
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Menos' }).click()
@@ -74,7 +74,7 @@ test('modo progresivo con intervalo 1 llega al mensaje de fin de recorrido', asy
   for (let i = 0; i < 3; i++) await playOne(page)
   await expect(page.getByText('Completaron el encuentro de hoy.')).toBeVisible()
   await page.getByRole('button', { name: 'Finalizar', exact: true }).click()
-  await expect(page.getByText('Siempre hay algo más por descubrir.')).toBeVisible()
+  await expect(page.getByText('Siempre hay algo más por descubrir…')).toBeVisible()
 })
 
 test('una segunda pestaña queda bloqueada hasta tomar el control', async ({ page, context }) => {
@@ -83,9 +83,9 @@ test('una segunda pestaña queda bloqueada hasta tomar el control', async ({ pag
   await second.goto('/')
   await expect(second.getByText('Presentes está abierto en otra pestaña o ventana.')).toBeVisible()
   await second.getByRole('button', { name: 'Usar en esta pestaña' }).click()
-  await expect(second.getByRole('button', { name: 'Comenzar', exact: true })).toBeVisible()
+  await expect(second.getByRole('button', { name: 'Empezar', exact: true })).toBeVisible()
   await expect(page.getByText('Presentes está abierto en otra pestaña o ventana.')).toBeVisible({ timeout: 5000 })
-  await second.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await second.getByRole('button', { name: 'Empezar', exact: true }).click()
   await expect(second.getByText('Tienen un encuentro sin terminar.')).toBeVisible()
 })
 
@@ -96,11 +96,11 @@ test('funciona sin conexión después de la preparación', async ({ browser }) =
   await seedAccess(context, Date.now(), true)
   const page = await context.newPage()
   await page.goto('/')
-  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
   await expect(page.getByText('Listo para jugar sin conexión.')).toBeVisible({ timeout: 15000 })
   await context.setOffline(true)
   await page.reload()
-  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
   await page.getByRole('button', { name: 'Jugar' }).click()
   await page.getByRole('radio', { name: /Nivel fijo/ }).click()
   await page.getByRole('button', { name: 'Comenzar encuentro' }).click()
@@ -128,7 +128,7 @@ test('sin Web Locks, la alternativa en IndexedDB también protege', async ({ bro
   await second.goto('/')
   await expect(second.getByText('Presentes está abierto en otra pestaña o ventana.')).toBeVisible()
   await second.getByRole('button', { name: 'Usar en esta pestaña' }).click()
-  await expect(second.getByRole('button', { name: 'Comenzar', exact: true })).toBeVisible()
+  await expect(second.getByRole('button', { name: 'Empezar', exact: true })).toBeVisible()
   await expect(page.getByText('Presentes está abierto en otra pestaña o ventana.')).toBeVisible({ timeout: 8000 })
   await context.close()
 })

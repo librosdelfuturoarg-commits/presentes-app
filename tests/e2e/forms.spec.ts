@@ -17,7 +17,7 @@ async function captureForms(page: Page, status = 200) {
 test('lista de espera: valida el email y envía solo mazo, email y versión', async ({ page }) => {
   const bodies = await captureForms(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
   await page.getByRole('button', { name: 'Quiero saber más' }).first().click()
   await page.getByLabel('Email').fill('sofia@')
   await page.getByRole('button', { name: 'Avisarme' }).click()
@@ -34,7 +34,7 @@ test('lista de espera: valida el email y envía solo mazo, email y versión', as
 test('lista de espera sin conexión: lo informa y no envía nada', async ({ page, context }) => {
   const bodies = await captureForms(page)
   await page.goto('/')
-  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
   await page.getByRole('button', { name: 'Quiero saber más' }).first().click()
   await page.getByLabel('Email').fill('sofia@example.com')
   await context.setOffline(true)
@@ -48,7 +48,7 @@ test('feedback por link directo: envía solo la experiencia, sin datos del juego
   const bodies = await captureForms(page)
   // Jugar antes, para comprobar que nada del encuentro viaja en el formulario.
   await page.goto('/')
-  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
   await page.getByRole('button', { name: 'Jugar' }).click()
   await page.getByLabel('Nombre 1').fill('Sofía')
   await page.getByLabel('Nombre 2').fill('Juan')

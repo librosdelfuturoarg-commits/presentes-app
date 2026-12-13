@@ -1,5 +1,18 @@
 # Changelog
 
+## Rama diseno/pantallas — rediseño visual — 2026-12-13 (pendiente de aprobación)
+Basado en el lienzo «Presentes · Pantallas del juego» aprobado por Alexis.
+- Logo nuevo en todas las pantallas: «presentes» con un punto amarillo a cada lado, chico y centrado arriba.
+- Botón principal siempre en el mismo lugar (termina a 64 px del borde inferior); el contenido largo pasa por debajo de la franja fija.
+- Bienvenida: título en dos líneas, «Activen el modo “No molestar”» en negrita y cursiva, globo amarillo de fondo, botón «Empezar».
+- Selección: mazos como filas iguales; los disponibles en azul con «JUGAR», los próximos en grises con «Próximamente» y «Quiero saber más» bajo «OTROS MAZOS DISPONIBLES»; botón fijo «Nuestras cartas favoritas». Nombres: Niños, Madres y padres, Nido «Embarazo y primeros años»; Parejas «Para seguir descubriéndose.».
+- Configuración: sin título visible; «¿CÓMO SE LLAMAN?» y «¿CÓMO QUIEREN JUGAR?» en recuadros; modos con íconos de la paleta; niveles siempre en su color (los no elegidos, atenuados) y el elegido junto al título. Progresivo mantiene el intervalo 1–10 del Master.
+- Transición: crema, «Ahora le toca a» + nombre con subrayado amarillo + «Pasale el celular».
+- Carta: márgenes de 32 px, «LE TOCA A …» en mayúscula, pregunta centrada ópticamente (45 %), tamaños 26/32/38 px, nivel en píldora de color.
+- Cierre: azul #1c2d9e, comillas al 35 %, «Siempre hay algo más por descubrir…» a mitad de camino entre la reflexión y el botón.
+- Favoritas: «Nuestras cartas favoritas», filtros en color de nivel, tarjetas con comillas por color, estado vacío nuevo, botón «Volver».
+- Pruebas E2E actualizadas a los textos nuevos; los tres navegadores y axe en verde.
+
 ## Producción — 2026-12-11
 - Webhook de Impultienda según la documentación oficial: firma HMAC-SHA256 hex de «timestamp.cuerpo» (headers X-Impultienda-Signature y X-Impultienda-Timestamp), anti-replay de 5 minutos, token opcional en x-impultienda-token. Payload real: `data.order_number`, `data.customer.email`, `data.items[].product_id`.
 - Secretos leídos con `Netlify.env`; si falta una variable, la respuesta dice cuál (nunca su valor).

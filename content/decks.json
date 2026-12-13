@@ -5,7 +5,7 @@
       "id": "parejas-soft",
       "name": "Parejas",
       "subtitle": "Soft",
-      "description": "Para conocerse un poco más, aunque ya se conozcan un montón.",
+      "description": "Para seguir descubriéndose.",
       "status": "publicado",
       "playerCount": 2,
       "levels": ["descubrir", "acercarnos", "profundizar"],
@@ -17,10 +17,10 @@
       "buyUrl": null,
       "supportEmail": null
     },
-    { "id": "familia", "name": "Familia", "subtitle": "con niñas y niños", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null },
-    { "id": "mama-papa", "name": "Mamá y Papá", "subtitle": "", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null },
+    { "id": "familia", "name": "Niños", "subtitle": "", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null },
+    { "id": "mama-papa", "name": "Madres y padres", "subtitle": "", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null },
     { "id": "abuelos", "name": "Abuelas y abuelos", "subtitle": "", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null },
     { "id": "amigos", "name": "Amigos", "subtitle": "", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null },
-    { "id": "nido", "name": "Nido", "subtitle": "embarazo y primeros años", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null }
+    { "id": "nido", "name": "Nido", "subtitle": "Embarazo y primeros años", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null }
   ]
 }

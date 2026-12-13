@@ -6,7 +6,7 @@ const DAY = 24 * 60 * 60 * 1000
 
 test('sin compra: muestra gratis de 5 preguntas y, al terminarla, lleva a activar', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
   await expect(page.getByText('Muestra gratis', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: /Probar gratis/ }).click()
   await expect(page.getByText(/Muestra gratis: 5 preguntas/)).toBeVisible()
@@ -19,7 +19,7 @@ test('sin compra: muestra gratis de 5 preguntas y, al terminarla, lleva a activa
   }
   await expect(page.getByText('Jugaron las 5 preguntas de la muestra.')).toBeVisible()
   await page.getByRole('button', { name: 'Quiero el mazo completo' }).click()
-  await expect(page.getByText('Siempre hay algo más por descubrir.')).toBeVisible()
+  await expect(page.getByText('Siempre hay algo más por descubrir…')).toBeVisible()
   await page.getByRole('button', { name: 'Hasta el próximo encuentro' }).click()
   await expect(page.getByRole('heading', { name: 'Activen su mazo.' })).toBeVisible()
 })
@@ -35,8 +35,8 @@ test('activar con email y pedido descarga el mazo completo y queda guardado', as
   await expect(page.getByRole('radio', { name: /Aleatorio/ })).toBeVisible() // mazo completo: cuatro modos
   // tras recargar sigue activado (y sin conexión no hace falta el servidor)
   await page.goto('/')
-  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
-  await expect(page.getByText('Disponible', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Jugar Parejas' })).toBeVisible()
   await page.getByRole('button', { name: 'Información' }).click()
   await expect(page.getByText(/Mazo completo activado en este dispositivo \(pedido 1042\)/)).toBeVisible()
 })
@@ -75,7 +75,7 @@ test('revalidación: si la compra se reembolsó, vuelve a la muestra y lo avisa'
   await seedAccess(context, Date.now() - 8 * DAY)
   await page.goto('/')
   await expect(page.getByText('El acceso al mazo completo ya no está activo en este dispositivo.')).toBeVisible({ timeout: 8000 })
-  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
   await expect(page.getByRole('button', { name: /Probar gratis/ })).toBeVisible()
 })
 
@@ -89,8 +89,8 @@ test('revalidación: dentro de los 7 días no consulta al servidor', async ({ pa
   })
   await seedAccess(context, Date.now() - 2 * DAY)
   await page.goto('/')
-  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
-  await expect(page.getByText('Disponible', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Jugar Parejas' })).toBeVisible()
   expect(calls).toBe(0)
 })
 
@@ -102,7 +102,7 @@ test('accesibilidad WCAG AA: activar y muestra', async ({ page }) => {
     expect(r.violations.map((v) => v.id)).toEqual([])
   }
   await page.goto('/')
-  await page.getByRole('button', { name: 'Comenzar', exact: true }).click()
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
   await audit() // selección en modo muestra
   await page.getByRole('button', { name: /Probar gratis/ }).click()
   await audit() // configuración de la muestra
