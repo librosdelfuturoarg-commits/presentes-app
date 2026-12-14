@@ -5,12 +5,13 @@
  */
 import { emailHash, MAX_DEVICES, normalizeOrder, RATE, safeEqual, type Env, type KV, type Purchase } from './core'
 import productos from './productos.json'
+import { listBackups, parseSnapshot, restoreSnapshot, takeSnapshot, type Snapshot } from './backup'
 
 /** Mazos pagos que existen (los que habilita algún producto de Impultienda). */
 export const PAID_DECKS: string[] = [...new Set(Object.values(productos.productos as Record<string, string[]>).flat())]
 
-export type AdminAction = 'ver' | 'liberar' | 'reintentos' | 'registrar'
-export type AdminError = 'sin_configurar' | 'no_autorizado' | 'demasiados_intentos' | 'datos_invalidos' | 'no_encontrada' | 'ya_existe'
+export type AdminAction = 'ver' | 'liberar' | 'reintentos' | 'registrar' | 'exportar' | 'respaldos' | 'restaurar'
+export type AdminError = 'sin_configurar' | 'no_autorizado' | 'demasiados_intentos' | 'datos_invalidos' | 'no_encontrada' | 'ya_existe' | 'respaldo_invalido'
 
 export interface AdminView {
   pedido: string
@@ -25,7 +26,14 @@ export interface AdminView {
 
 export interface AdminResult {
   status: number
-  body: ({ ok: true } & Partial<AdminView> & { accion: AdminAction }) | { ok: false; error: AdminError }
+  body:
+    | ({ ok: true } & Partial<AdminView> & { accion: AdminAction } & {
+        respaldo?: Snapshot
+        fechas?: { fecha: string; compras: number }[]
+        restauradas?: number
+        copiaPrevia?: string
+      })
+    | { ok: false; error: AdminError }
 }
 
 /** Claves de administración incorrectas permitidas por IP y por hora. */
@@ -44,13 +52,14 @@ const view = (pedido: string, rec: Purchase): AdminView => ({
 })
 
 export async function handleAdmin(
-  input: { accion?: unknown; pedido?: unknown; email?: unknown; mazo?: unknown },
+  input: { accion?: unknown; pedido?: unknown; email?: unknown; mazo?: unknown; fecha?: unknown; respaldo?: unknown },
   auth: string,
   ip: string,
   adminSecret: string | undefined,
   env: Env,
   kv: KV,
   now: Date,
+  backups?: KV,
 ): Promise<AdminResult> {
   if (!adminSecret || adminSecret.length < 16) return fail(500, 'sin_configurar')
 
@@ -67,6 +76,20 @@ export async function handleAdmin(
   }
 
   const accion = input.accion
+
+  // Respaldo del registro de compras (no usan número de pedido).
+  if (accion === 'exportar') return { status: 200, body: { ok: true, accion, respaldo: await takeSnapshot(kv, now) } }
+  if (accion === 'respaldos') return { status: 200, body: { ok: true, accion, fechas: backups ? await listBackups(backups) : [] } }
+  if (accion === 'restaurar') {
+    if (!backups) return fail(500, 'sin_configurar')
+    let snap: Snapshot | null = null
+    if (typeof input.fecha === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input.fecha)) snap = parseSnapshot(await backups.get(`respaldos/${input.fecha}`))
+    else if (input.respaldo !== undefined) snap = parseSnapshot(input.respaldo)
+    if (!snap) return fail(400, 'respaldo_invalido')
+    const r = await restoreSnapshot(kv, backups, snap, now)
+    return { status: 200, body: { ok: true, accion, ...r } }
+  }
+
   const pedido = typeof input.pedido === 'string' || typeof input.pedido === 'number' ? normalizeOrder(input.pedido) : ''
   if ((accion !== 'ver' && accion !== 'liberar' && accion !== 'reintentos' && accion !== 'registrar') || !pedido || pedido.length > 40)
     return fail(400, 'datos_invalidos')

@@ -11,5 +11,13 @@ export function blobsKV(name = 'presentes-acceso'): KV {
     async set<T>(key: string, value: T) {
       await store.setJSON(key, value)
     },
+    async list(prefix: string) {
+      const keys: string[] = []
+      for await (const page of store.list({ prefix, paginate: true })) keys.push(...page.blobs.map((b) => b.key))
+      return keys.sort()
+    },
+    async delete(key: string) {
+      await store.delete(key)
+    },
   }
 }

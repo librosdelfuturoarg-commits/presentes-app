@@ -1,5 +1,13 @@
 # Changelog
 
+## Rama admin/respaldo — 2026-12-14 (pendiente de aprobación)
+- Respaldo del registro de compras:
+  - Copia automática diaria (función programada `respaldo`, `@daily`) al depósito de Netlify Blobs «presentes-respaldos»; conserva 30 días.
+  - `#admin` → «Descargar respaldo» (archivo JSON para guardar fuera de Netlify), «Ver copias automáticas» y «Restaurar» (de una copia diaria o de un archivo), con confirmación.
+  - Restaurar vuelve cada pedido del respaldo a su estado de ese momento, conserva las compras registradas después y antes guarda una copia del estado actual.
+  - El respaldo tiene lo mismo que el registro: hash del email, nunca el email en claro.
+- Pruebas: 4 del servidor y 1 E2E.
+
 ## Rama admin/registrar-compra — 2026-12-14 (pendiente de aprobación)
 - Administración (`#admin`): «Registrar una compra a mano», para cuando el aviso de Impultienda no llegó y la compra figura pagada en Impultienda. Crea la compra activa (mazo Parejas) con el número de pedido y el email, sin dispositivos; no pisa una compra existente. Si después llega el aviso real del mismo pedido, se suma al registro y conserva los dispositivos; un reembolso o contracargo la revoca igual.
 - Pruebas: 3 del servidor (registro, no pisar, aviso posterior + reembolso) y 1 E2E.

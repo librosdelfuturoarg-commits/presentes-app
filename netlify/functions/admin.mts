@@ -16,7 +16,7 @@ export default async (req: Request, context: Context) => {
   } catch {
     return json(400, { ok: false, error: 'datos_invalidos' })
   }
-  const r = await handleAdmin(input, req.headers.get('authorization') ?? '', context.ip ?? 'desconocida', admin, env, blobsKV(), new Date())
+  const r = await handleAdmin(input, req.headers.get('authorization') ?? '', context.ip ?? 'desconocida', admin, env, blobsKV(), new Date(), blobsKV('presentes-respaldos'))
   return json(r.status, r.body)
 }
 

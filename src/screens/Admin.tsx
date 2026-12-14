@@ -10,6 +10,7 @@ const ERRORS: Record<AdminCallError, string> = {
   datos_invalidos: 'Revisen el número de pedido.',
   no_encontrada: 'No hay ninguna compra registrada con ese número de pedido. Si en Impultienda figura como pagada, pueden registrarla a mano más abajo.',
   ya_existe: 'Ese número de pedido ya tiene una compra registrada: no hace falta registrarla.',
+  respaldo_invalido: 'Ese respaldo no se puede usar: el archivo no es un respaldo de Presentes o está dañado.',
   offline: 'Para usar la administración necesitan conexión a internet.',
   error: 'No pudimos conectarnos. Prueben de nuevo en un rato.',
 }
@@ -28,6 +29,59 @@ export function Admin() {
   const [data, setData] = useState<AdminView | null>(null)
   const [confirm, setConfirm] = useState(false)
   const [confirmReg, setConfirmReg] = useState(false)
+  const [fechas, setFechas] = useState<{ fecha: string; compras: number }[] | null>(null)
+  const [restore, setRestore] = useState<{ label: string; extra: Record<string, unknown> } | null>(null)
+
+  async function backupCall(accion: 'exportar' | 'respaldos' | 'restaurar', extra?: Record<string, unknown>) {
+    setError(null)
+    setMsg(null)
+    setRestore(null)
+    if (!clave.trim()) {
+      setError('Completen la clave de administración.')
+      return null
+    }
+    setBusy(true)
+    const r = await adminCall(clave.trim(), accion, '', undefined, extra)
+    setBusy(false)
+    if (!r.ok) {
+      setError(ERRORS[r.error])
+      return null
+    }
+    return r.data
+  }
+
+  async function download() {
+    const d = await backupCall('exportar')
+    if (!d?.respaldo) return
+    const blob = new Blob([JSON.stringify(d.respaldo, null, 1)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `presentes-compras-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+    setMsg('Listo: se descargó el respaldo. Guárdenlo en un lugar privado (por ejemplo, Google Drive).')
+  }
+
+  async function showBackups() {
+    const d = await backupCall('respaldos')
+    if (d) setFechas(d.fechas ?? [])
+  }
+
+  async function pickFile(file: File | undefined) {
+    if (!file) return
+    try {
+      const respaldo = JSON.parse(await file.text())
+      setRestore({ label: `el archivo «${file.name}»`, extra: { respaldo } })
+    } catch {
+      setError(ERRORS.respaldo_invalido)
+    }
+  }
+
+  async function doRestore() {
+    if (!restore) return
+    const d = await backupCall('restaurar', restore.extra)
+    if (d) setMsg(`Listo: se restauraron ${d.restauradas ?? 0} compras. Antes se guardó una copia del estado anterior (${d.copiaPrevia}).`)
+  }
 
   async function run(accion: AdminAction) {
     setConfirm(false)
@@ -139,6 +193,45 @@ export function Admin() {
           Registrar compra
         </button>
       </section>
+
+      <section className="box" style={{ marginTop: 18 }} aria-labelledby="bk-h">
+        <h2 id="bk-h" className="caps">
+          Respaldo de las compras
+        </h2>
+        <p className="small">
+          Todos los días se guarda una copia automática (últimos 30 días). Además, conviene descargar un respaldo cada semana y guardarlo
+          fuera de Netlify. No incluye emails en claro.
+        </p>
+        <button className="btn outline" disabled={busy} onClick={() => void download()}>
+          Descargar respaldo
+        </button>
+        <button className="btn-text" disabled={busy} onClick={() => void showBackups()}>
+          Ver copias automáticas
+        </button>
+        {fechas && fechas.length === 0 && <p className="small muted">Todavía no hay copias automáticas.</p>}
+        {fechas?.map((f) => (
+          <div key={f.fecha} className="row small">
+            <span>
+              {f.fecha} · {f.compras} compras
+            </span>
+            <button className="btn-text" onClick={() => setRestore({ label: `la copia del ${f.fecha}`, extra: { fecha: f.fecha } })}>
+              Restaurar
+            </button>
+          </div>
+        ))}
+        <label className="btn-text" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+          Restaurar desde un archivo
+          <input
+            type="file"
+            accept="application/json,.json"
+            className="sr-only"
+            onChange={(e) => {
+              void pickFile(e.target.files?.[0])
+              e.target.value = ''
+            }}
+          />
+        </label>
+      </section>
       <div className="spacer-top" />
       <div className="actions single">
         <button className="btn primary" onClick={back}>
@@ -146,6 +239,20 @@ export function Admin() {
         </button>
       </div>
 
+      {restore && (
+        <Sheet title="¿Restauramos el respaldo?" onClose={() => setRestore(null)}>
+          <p className="muted">
+            Las compras que están en {restore.label} vuelven al estado que tenían en ese momento (estado, mazos y dispositivos). Las compras
+            registradas después se conservan. Antes de restaurar se guarda una copia del estado actual.
+          </p>
+          <button className="btn primary" onClick={() => void doRestore()}>
+            Sí, restaurar
+          </button>
+          <button className="btn-text" onClick={() => setRestore(null)}>
+            Cancelar
+          </button>
+        </Sheet>
+      )}
       {confirmReg && (
         <Sheet title="¿Registramos la compra?" onClose={() => setConfirmReg(false)}>
           <p className="muted">
