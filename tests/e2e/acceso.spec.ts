@@ -163,3 +163,27 @@ test('muestra gratis: links para comprar y para pedir ayuda', async ({ page }) =
   await expect(page.getByRole('link', { name: 'Comprar el mazo completo' })).toHaveAttribute('href', /utm_medium=muestra/)
   await expect(page.getByRole('link', { name: /formulario de contacto/ })).toHaveAttribute('href', 'https://presentes.com.ar/contacto')
 })
+
+test('administración (#admin): registrar a mano una compra que Impultienda no avisó', async ({ page, context }) => {
+  const calls: Record<string, unknown>[] = []
+  await context.route('**/api/admin', async (r) => {
+    const body = JSON.parse(r.request().postData() ?? '{}')
+    calls.push(body)
+    if (body.accion === 'ver') return r.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'no_encontrada' }) })
+    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, accion: 'registrar', pedido: '2077', estado: 'activa', mazos: ['parejas-soft'], prueba: false, creada: '2026-12-14T10:00:00Z', dispositivos: [], maxDispositivos: 4, emailCoincide: true }) })
+  })
+  await page.goto('/#admin')
+  await page.getByLabel('Clave de administración').fill('una-clave-de-prueba-larga')
+  await page.getByLabel('Número de pedido').fill('2077')
+  await page.getByRole('button', { name: 'Ver estado' }).click()
+  await expect(page.getByText(/pueden registrarla a mano/)).toBeVisible()
+  await page.getByRole('button', { name: 'Registrar compra' }).click()
+  await page.getByRole('button', { name: 'Sí, registrar' }).click()
+  await expect(page.getByText('Para registrar una compra, completen el email de la compra.')).toBeVisible()
+  await page.getByLabel(/Email de la compra/).fill('mariana@example.com')
+  await page.getByRole('button', { name: 'Registrar compra' }).click()
+  await page.getByRole('button', { name: 'Sí, registrar' }).click()
+  await expect(page.getByText(/la compra quedó registrada/)).toBeVisible()
+  await expect(page.getByText('0 de 4')).toBeVisible()
+  expect(calls.at(-1)).toMatchObject({ accion: 'registrar', pedido: '2077', email: 'mariana@example.com' })
+})

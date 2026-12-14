@@ -4,9 +4,13 @@
  * Solo toca la compra del pedido indicado: nunca datos del juego, que viven en el dispositivo.
  */
 import { emailHash, MAX_DEVICES, normalizeOrder, RATE, safeEqual, type Env, type KV, type Purchase } from './core'
+import productos from './productos.json'
 
-export type AdminAction = 'ver' | 'liberar' | 'reintentos'
-export type AdminError = 'sin_configurar' | 'no_autorizado' | 'demasiados_intentos' | 'datos_invalidos' | 'no_encontrada'
+/** Mazos pagos que existen (los que habilita algún producto de Impultienda). */
+export const PAID_DECKS: string[] = [...new Set(Object.values(productos.productos as Record<string, string[]>).flat())]
+
+export type AdminAction = 'ver' | 'liberar' | 'reintentos' | 'registrar'
+export type AdminError = 'sin_configurar' | 'no_autorizado' | 'demasiados_intentos' | 'datos_invalidos' | 'no_encontrada' | 'ya_existe'
 
 export interface AdminView {
   pedido: string
@@ -40,7 +44,7 @@ const view = (pedido: string, rec: Purchase): AdminView => ({
 })
 
 export async function handleAdmin(
-  input: { accion?: unknown; pedido?: unknown; email?: unknown },
+  input: { accion?: unknown; pedido?: unknown; email?: unknown; mazo?: unknown },
   auth: string,
   ip: string,
   adminSecret: string | undefined,
@@ -64,7 +68,7 @@ export async function handleAdmin(
 
   const accion = input.accion
   const pedido = typeof input.pedido === 'string' || typeof input.pedido === 'number' ? normalizeOrder(input.pedido) : ''
-  if ((accion !== 'ver' && accion !== 'liberar' && accion !== 'reintentos') || !pedido || pedido.length > 40)
+  if ((accion !== 'ver' && accion !== 'liberar' && accion !== 'reintentos' && accion !== 'registrar') || !pedido || pedido.length > 40)
     return fail(400, 'datos_invalidos')
 
   if (accion === 'reintentos') {
@@ -74,6 +78,28 @@ export async function handleAdmin(
   }
 
   const key = `compras/${pedido}`
+
+  if (accion === 'registrar') {
+    // Para cuando el aviso de Impultienda no llegó: registra a mano una compra ya verificada como pagada.
+    // Si después llega el aviso real del mismo pedido, se suma a este registro (no lo pisa).
+    const email = typeof input.email === 'string' ? input.email.trim() : ''
+    const mazo = typeof input.mazo === 'string' && input.mazo ? input.mazo : PAID_DECKS[0]
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200 || !PAID_DECKS.includes(mazo)) return fail(400, 'datos_invalidos')
+    if (await kv.get<Purchase>(key)) return fail(409, 'ya_existe')
+    const nuevo: Purchase = {
+      emailHash: emailHash(email, env.EMAIL_PEPPER),
+      mazos: [mazo],
+      productos: [],
+      estado: 'activa',
+      dispositivos: [],
+      prueba: false,
+      creada: now.toISOString(),
+      eventos: [`admin:registrar:${now.toISOString()}`],
+    }
+    await kv.set(key, nuevo)
+    return { status: 200, body: { ok: true, accion, ...view(pedido, nuevo), emailCoincide: true } }
+  }
+
   const rec = await kv.get<Purchase>(key)
   if (!rec) return fail(404, 'no_encontrada')
 
