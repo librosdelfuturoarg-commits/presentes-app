@@ -34,3 +34,9 @@ export function readEnv(): Env | null {
 
 export const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } })
+
+/** Clave de la pantalla de administración (#admin). Mínimo 16 caracteres; si falta, la administración queda apagada. */
+export function readAdminSecret(): string | undefined {
+  const v = get('ADMIN_SECRET')
+  return v && v.length >= 16 ? v : undefined
+}

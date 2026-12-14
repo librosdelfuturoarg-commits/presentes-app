@@ -168,7 +168,7 @@ export function createSession(input: NewSessionInput, ctx: EngineContext): Sessi
     cycles: emptyLevels(() => 1),
     exhaustedLevel: null,
     closingId: null,
-    fontSize: input.fontSize ?? 'medio',
+    fontSize: input.fontSize ?? 'pequeno', // el más chico es el inicial (devolución 13/12/2026)
     rng: input.seed >>> 0,
     startedAt: ctx.now,
   }

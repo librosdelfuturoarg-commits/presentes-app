@@ -1,38 +1,38 @@
 # PRESENTES — Documento maestro
 
-Versión documental 1.1 · 11/12/2026 · Objetivo: aplicación 0.1.0 (Parejas Soft).
+Versión documental 1.2 · 14/12/2026 · Objetivo: aplicación 0.1.0 (Parejas Soft) con acceso pago y rediseño visual.
 
-**Estado:** definición funcional y arquitectura aprobadas; implementación pendiente. Este documento reúne las decisiones disponibles en la conversación y su contexto histórico; no sustituye las imágenes originales ni certifica pruebas. Prioridad actual: velocidad, primera versión jugable, sin más planificación redundante.
+**Estado:** definición funcional y arquitectura aprobadas; app publicada en app.presentes.com.ar con acceso pago (PR #4 a #6); rediseño visual aprobado en el lienzo «Presentes · Pantallas del juego» e implementado en el PR #8. Este documento reúne las decisiones disponibles en la conversación y su contexto histórico; no sustituye las imágenes originales ni certifica pruebas. Prioridad actual: velocidad, primera versión jugable, sin más planificación redundante.
 
 ## 1. Marca y producto
 
 PRESENTES ® — Vínculos | Conexión | Experiencias. Un universo de excusas para contarnos historias. Siempre hay algo más por descubrir.
 
-Marca de experiencias y herramientas para fortalecer vínculos mediante conversaciones, descubrimiento y momentos compartidos. No limitar la marca a cartas ni a desconectarse de pantallas. Tono cálido, cercano, humano, español rioplatense; evitar romanticismo vacío. Identidad editorial contemporánea con toques lúdicos, marca protagonista. Instagram: @presentes______ (nombre: PRESENTES ®️ vínculos | conexión | experiencias). Landing www.presentes.com.ar; juego app.presentes.com.ar; hosting Netlify, dominio DonWeb. Producto digital primero, físico después. Parejas Soft es el primer mazo; Familia/niños, Mamá y Papá, Abuelas y abuelos, Amigos y Nido (embarazo y primeros años) son líneas futuras, no jugables todavía. Nombres definitivos del catálogo futuro a confirmar si difieren entre referencias. No se han definido precios ni licencias comerciales.
+Marca de experiencias y herramientas para fortalecer vínculos mediante conversaciones, descubrimiento y momentos compartidos. No limitar la marca a cartas ni a desconectarse de pantallas. Tono cálido, cercano, humano, español rioplatense; evitar romanticismo vacío. Identidad editorial contemporánea con toques lúdicos, marca protagonista. Instagram: @presentes______ (nombre: PRESENTES ®️ vínculos | conexión | experiencias). Landing www.presentes.com.ar; juego app.presentes.com.ar; hosting Netlify, dominio DonWeb. Producto digital primero, físico después. Parejas Soft es el primer mazo; Niños, Mamá y Papá, Abuelas y abuelos, Amigos y Nido (embarazo y primeros años) son líneas futuras, no jugables todavía (nombres para el mercado argentino; el orden del catálogo queda a revisar). Parejas se vende en Impultienda a $15.990 (precio tachado $31.990); el acceso pago se describe en PRESENTES_ACCESO_PAGO.md.
 
 ## 2. Identidad visual y experiencia
 
-- Minimalismo editorial cálido, sofisticado, mucho espacio negativo. Sin sombras, degradados, ondas, destellos, rayitas radiales ni adornos tipo IA. Sin modo oscuro, sonidos ni vibraciones.
-- Logotipo de app: presentes en minúsculas, DM Serif Display, dos puntos amarillos; sin ® en app. Isotipo P amarillo. Centrado arriba, grande en bienvenida, pequeño en juego. La referencia visual más reciente aprobada manda sobre descripciones anteriores.
-- Paleta: crema #FFF8ED, azul #2346BE, amarillo #FFCA48, coral #FF7859, negro azulado #101521, gris cálido #C8C3BA para tarjetas y elementos decorativos; gris cálido oscurecido #8C8882 para bordes de campos y controles (contraste WCAG 1.4.11). Sin lavanda; verde solo funcional. Descubrir amarillo, Acercarnos coral, Profundizar azul; color más texto, sin símbolos de nivel.
-- DM Serif Display Regular e Italic 400 para preguntas y textos editoriales; DM Sans para interfaz, botones semibold. Preguntas alineadas a izquierda, sin énfasis arbitrario. Comillas grandes expresivas, recortables y de baja opacidad cuando son fondo; globos secundarios; subrayados amarillos selectivos.
-- Botones cápsula, secundarios de texto, acciones circulares delineadas, iconos Lucide (heart, share-2 como referencia; no sustituir icono aprobado silenciosamente). Márgenes 24px, ancho escritorio máximo 480px, espaciado base 8px, contenedores radio 8px, controles táctiles mínimo 44px. Sin navegación inferior. Scroll natural. WCAG AA, lectores de pantalla, movimiento reducido.
+- Minimalismo editorial cálido, sofisticado, mucho espacio negativo. Sin sombras, degradados, ondas, destellos, rayitas radiales ni adornos tipo IA. Sin modo oscuro, sonidos ni vibraciones. Única excepción aprobada (13/12/2026): el difuminado detrás de un botón flotante, para indicar que la lista sigue y se puede hacer scroll (Selección).
+- Logotipo de app: presentes en minúsculas, DM Serif Display, un punto amarillo a cada lado; sin ® en app. Isotipo P amarillo. Pequeño y centrado arriba en todas las pantallas, incluida la Bienvenida (la apertura animada es aparte). En Carta y Transición, los puntos toman el color del nivel en juego. La referencia visual más reciente aprobada manda sobre descripciones anteriores.
+- Paleta: crema #FFF8ED, azul #2346BE, amarillo #FFCA48, coral #FF7859, negro azulado #101521, gris cálido #C8C3BA para tarjetas y elementos decorativos; gris cálido oscurecido #8C8882 para bordes de campos y controles (contraste WCAG 1.4.11). Sin lavanda; verde solo funcional. Descubrir amarillo, Acercarnos coral, Profundizar azul; color más texto, sin símbolos de nivel. Los selectores de nivel van siempre en su color; los no elegidos, atenuados con un tono claro del mismo color y texto legible. Azul del Cierre #1C2D9E. Gris para texto sobre crema #6B6762.
+- DM Serif Display Regular e Italic 400 para preguntas y textos editoriales; DM Sans para interfaz, botones semibold. Preguntas alineadas a izquierda, sin énfasis arbitrario. Comillas grandes expresivas, recortables y de baja opacidad cuando son fondo; globos secundarios; subrayados amarillos selectivos. En Carta y Transición, el subrayado del nombre y las comillas de fondo toman el color del nivel (comillas en tono pálido: #FFE9B8, #FFCEBC, #C8CBE1). Títulos de sección de interfaz en DM Sans mayúscula, 15 px, semibold con espaciado.
+- Botones cápsula, secundarios de texto, acciones circulares delineadas, iconos Lucide (heart, share-2 como referencia; no sustituir icono aprobado silenciosamente). Márgenes 24px (Carta y Cierre 32px, Bienvenida 28px), ancho escritorio máximo 480px, espaciado base 8px, tarjetas, filas y recuadros con radio 16px, controles táctiles mínimo 44px. El primer contenido arranca a unos 80px del borde superior, con el mismo aire bajo el logo en todas las pantallas. Botón principal siempre en el mismo lugar: franja fija abajo, que termina a 64px del borde inferior; si hay un texto secundario («Volver», «Finalizar encuentro»), va debajo del botón. El contenido largo pasa por debajo de la franja. Sin navegación inferior. Scroll natural. WCAG AA, lectores de pantalla, movimiento reducido.
 - Splash P → presentes, unos 2 segundos; animación definitiva pendiente. Animaciones suaves 300–500 ms como referencia, sin bloquear desarrollo por animación líquida.
 
 ### Pantallas y referencias
 
 | Pantalla | Especificación visual |
 |---|---|
-| Bienvenida | Crema, logo grande, «Un ratito para estar presentes.», «Activen el modo «No molestar», acomódense y compartan algunas historias.», botón Comenzar. |
-| Selección | «Elijan su próximo encuentro.» Parejas activo azul con botón amarillo; futuros mazos delineados, Próximamente, Quiero saber más; acceso Nuestras favoritas. Sin mensaje de descuento. |
-| Configuración | «Configuren su encuentro.» / «¿Cómo se llaman?» o «Anoten sus nombres» según referencia definitiva; dos campos, cuatro modos, opciones condicionales, Comenzar encuentro y volver. |
-| Carta maestra | Referencia final image(5).webp: crema, logo pequeño centrado, turno arriba izquierda «Le toca a Sofía», nombre en negrita y subrayado amarillo, comillas amarillas pálidas recortadas arriba derecha, pregunta serif grande desde aproximadamente 29% de altura, espacio libre, nivel y tres acciones circulares cerca del 81%, botón azul «Siguiente pregunta», «Finalizar encuentro» subrayado abajo. Base visual para todo lo demás. |
-| Transición | Fondo amarillo, logo blanco con puntos blancos, comillas claras recortadas, «Es el turno de» blanco y nombre serif grande blanco subrayado coral, botón azul «Continuar →». Sin instrucción de pasar celular. Animación líquida futura desde puntos del logo. Contraste blanco/amarillo insuficiente: resolver con aprobación, no cambiar silenciosamente. |
-| Cierre | Fondo azul oscuro (tono exacto pendiente), logo crema y puntos amarillos, comillas amarillas grandes recortadas izquierda, reflexión serif crema centrada, «Siempre hay algo más por descubrir.» en cursiva, botón amarillo «Hasta el próximo encuentro». Sin enlace visible de feedback en referencia. |
-| Favoritas | «Nuestras favoritas», filtros Todas/Descubrir/Acercarnos/Profundizar, tarjetas delineadas, preguntas completas DM Sans, comillas por color, compartir y quitar corazón, recientes primero, estado vacío y Volver. |
+| Bienvenida | Crema, logo pequeño arriba, comillas azules grandes, «Un ratito para / estar presentes.» en dos renglones, «***Activen el modo “No molestar” en su celu***, acomódense y compartan algunas historias.», globo amarillo de fondo (35 %) detrás del botón «Empezar». |
+| Selección | «Elijan su próximo encuentro.» Mazos como filas iguales: los comprados en azul, comillas en color y «JUGAR»; en muestra gratis, «Probar gratis», «Muestra gratis», «Comprar el mazo completo» y «Ya lo compré: activar». Debajo, «OTROS MAZOS DISPONIBLES» en mayúscula chica y los mazos futuros en grises, con «Próximamente» y «Quiero saber más». Botón flotante «Nuestras cartas favoritas» con difuminado detrás. Sin mensaje de descuento. |
+| Configuración | Sin título visible («Configuren su encuentro» solo para lectores de pantalla). Dos recuadros: «¿CÓMO SE LLAMAN?» con dos campos, y «¿CÓMO QUIEREN JUGAR?» con los cuatro modos (ícono en la paleta, nombre DM Sans, descripción) y sus opciones: selector de nivel («Nivel del encuentro: X» / «Nivel para empezar: X») y contador «Preguntas por nivel» (1–10). «Comenzar encuentro →» y «← Volver» fijos abajo. |
+| Carta maestra | Crema, márgenes 32px, logo pequeño centrado, «LE TOCA A **SOFÍA** (CONTESTA JUAN)» arriba a la izquierda en DM Sans mayúscula, nombre en negrita con subrayado del color del nivel, comillas pálidas del color del nivel recortadas arriba a la derecha, pregunta serif grande alineada a la izquierda y centrada verticalmente en el espacio libre con centrado óptico (un poco por encima del centro, 45 %; reemplaza la regla anterior del 29 % de altura), nivel en píldora de color y tres acciones circulares (Aa, corazón, compartir), botón azul «Siguiente pregunta →», «Finalizar encuentro» subrayado abajo. Base visual para todo lo demás. |
+| Transición | Crema, logo pequeño con puntos del color del nivel de la pregunta que viene, comillas pálidas del mismo color, «Ahora le toca a», nombre serif grande con subrayado del color del nivel, «(contesta Juan)» con el nombre de la otra persona, botón azul «Continuar →». Sin instrucción de pasar el celular ni nombre del nivel escrito. Reemplaza la referencia anterior de fondo amarillo. |
+| Cierre | Fondo azul #1C2D9E, logo crema y puntos amarillos, comillas amarillas grandes al 35 % recortadas a la izquierda, reflexión serif crema centrada, «Siempre hay algo más por descubrir…» en cursiva a mitad de camino entre la reflexión y el botón, botón amarillo «Hasta el próximo encuentro». Sin enlace visible de feedback. |
+| Favoritas | «Nuestras cartas favoritas» y «Las preguntas que guardaron, para volver a ellas cuando quieran.»; filtros Todas (neutro) / Descubrir / Acercarnos / Profundizar en su color; tarjetas delineadas con comillas del color del nivel, pregunta completa en DM Sans, compartir y corazón coral para quitar; recientes primero; estado vacío («Todavía no guardaron ninguna pregunta.»); botón «Volver» fijo abajo. |
 | Compartida | 9:16 crema, logo centrado arriba, pregunta serif izquierda, sin nombres, turno, categoría ni ilustración individual; pie izquierda UN UNIVERSO DE EXCUSAS PARA CONTARNOS HISTORIAS, derecha www.presentes.com.ar; sin línea ni marco. |
 
-Diseño pausado por decisión del responsable. Carta, transición y cierre tienen referencias finales explícitas; otras pantallas tienen propuestas o archivos de referencia con ajustes pendientes. No reinterpretar imágenes. Este Markdown describe las referencias, no incorpora los archivos gráficos originales.
+Todas las pantallas del juego tienen referencia final aprobada en el lienzo «Presentes · Pantallas del juego» (13/12/2026), incluidas las variantes por modo, nivel y tamaño de letra. No reinterpretar imágenes. Este Markdown describe las referencias, no incorpora los archivos gráficos originales.
 
 ## 3. Especificación funcional consolidada
 
@@ -43,7 +43,7 @@ Diseño pausado por decisión del responsable. Carta, transición y cierre tiene
 - Progresivo: salvo que se haya agotado el mazo, tras recorrer tres niveles, «Completaron el encuentro de hoy. ¿Quieren continuar o lo damos por finalizado?». Continuar reinicia desde Descubrir y repite mensaje cada ciclo completo; finalizar desde ese mensaje va directamente a reflexión. Agotamiento anticipado permite avanzar previa aceptación o repetir.
 
 ### Juego y cierre
-- Primer jugador aleatorio; turnos alternados con nombres. Transición antes de cada pregunta, incluida primera, con Continuar. Siguiente bloqueado 3 segundos desde visualización efectiva; evitar doble toque. Mantener pantalla encendida cuando sea posible.
+- Primer jugador aleatorio; turnos alternados con nombres. Quien tiene el turno lee la pregunta y la otra persona contesta; la Transición y la Carta lo indican («(contesta …)»). Transición antes de cada pregunta, incluida primera, con Continuar. Siguiente bloqueado 3 segundos desde visualización efectiva; evitar doble toque. Mantener pantalla encendida cuando sea posible.
 - Preguntas aleatorias, priorizar nunca mostradas en dispositivo; no repetir dentro del encuentro salvo agotamiento y aceptación expresa. Registrar mostrada al visualizar y jugada al avanzar o finalizar. No pases, swipe, volver atrás, duración obligatoria, puntuaciones ni ganadores. Sin indicador general de progreso (referencia progresivo según especificación).
 - Nivel fijo agotado: repetir o finalizar. Manual: cambiar nivel o repetir; finalizar disponible. Aleatorio: otro nivel disponible automáticamente, mismo nivel consecutivo si único. En progresivo, aleatorio y manual, el agotamiento del mazo tiene precedencia sobre el del nivel: mostrar «Ya jugaron todas las preguntas del mazo» con «Empezar un nuevo recorrido» o finalizar. En nivel fijo tiene precedencia el agotamiento del nivel. No borrar historial al reiniciar ciclo. Nivel vacío: informar y ofrecer opciones compatibles.
 - Guardar encuentro automáticamente; al reabrir ofrecer recuperar exactamente pantalla/pregunta/turno o iniciar nuevo con confirmación de descarte. Al retomar en la pantalla de una pregunta, reiniciar el bloqueo de avance de 3 segundos. Sin vencimiento. Un encuentro activo por contexto de almacenamiento. Proteger salida accidental del navegador cuando sea posible.
@@ -52,11 +52,11 @@ Diseño pausado por decisión del responsable. Carta, transición y cierre tiene
 ### Favoritas, compartir, accesibilidad
 - Corazón inmediato, sin confirmación ni duplicados; colección por dispositivo, estado visible; eliminar desde lista con deshacer 5 segundos. Lectura completa en listado, filtros por nivel y futuros mazos, recientes primero, estado vacío, sin máximo artificial. Reflexiones no son favoritas ni compartibles.
 - Compartir cualquier pregunta desde carta o favoritas: vista previa, menú nativo, imagen local sin información personal. Solo online; sin descarga PNG ni fallback de descarga; incompatibilidad o error informado, permitir reintentar si procede. Cancelar no cambia juego. Sin ilustraciones individuales.
-- Aa: pequeño/medio/grande, medio inicial por encuentro, cambio inmediato, conservar al recuperar. Preguntas largas: scroll del área sin reducir tamaño elegido. Imagen compartida con tipografía adaptativa independiente. Vertical prioritario, horizontal usable, lectores de pantalla y movimiento reducido.
+- Aa: normal/mediano/grande (32/38/44 px), normal inicial por encuentro; cada toque agranda y el tercero vuelve al normal; cambio inmediato, conservar al recuperar. Preguntas largas: scroll del área sin reducir tamaño elegido. Imagen compartida con tipografía adaptativa independiente. Vertical prioritario, horizontal usable, lectores de pantalla y movimiento reducido.
 
 ### Datos, errores y offline
 - Guardar nombres, favoritas, historial de preguntas y reflexiones, encuentro activo. No almacenar respuestas, conversaciones o grabaciones. Sin historial de encuentros visible, sincronización, botón borrar todo, exportación ni respaldo de datos del jugador. Advertir que borrar datos del navegador puede eliminar historial/favoritas.
-- Primera apertura online, preparar todos los recursos y preguntas; el contenido validado se distribuye dentro de la app y se guarda para uso offline en Cache Storage, sin copiarlo a IndexedDB; informar preparación incompleta. Cuatro modos, favoritas y recuperación offline; compartir/lista de espera/feedback requieren conexión. No alertar pérdida de conexión durante juego; recuperar servicios al reconectar.
+- Primera apertura online, preparar todos los recursos y preguntas; el contenido validado de la muestra gratis se distribuye dentro de la app y se guarda para uso offline en Cache Storage; el mazo pago se descarga tras validar el acceso y se guarda en IndexedDB (tabla content). Informar preparación incompleta. Cuatro modos, favoritas y recuperación offline; compartir/lista de espera/feedback requieren conexión. No alertar pérdida de conexión durante juego; recuperar servicios al reconectar.
 - Instalación discreta desde selección cuando disponible, ocultar si instalada, no insistir si rechazada, sin instrucciones manuales iPhone. Actualizaciones fuera de encuentro, conservar datos, versión visible en información.
 - Error de mazo: reintentar; pregunta inválida: excluir; error favorita: informar sin corazón falsamente activo; error compartir: informar/reintentar; almacenamiento no disponible: modo temporal con advertencia; encuentro dañado: permitir nuevo sin borrar otros datos; actualización fallida: conservar última funcional cuando posible; evitar escrituras simultáneas entre pestañas. Mensajes cercanos sin códigos técnicos.
 
@@ -90,7 +90,7 @@ Diseño pausado por decisión del responsable. Carta, transición y cierre tiene
 - AT-17. Configurar niveles, modos y cantidad de jugadores por mazo; inicialmente solo dos.
 - AT-18. IDs alfanuméricos con prefijo por mazo y numeración correlativa, nunca reutilizados desde la primera publicación. El contenido definitivo inicial reutiliza PAR-000001 en adelante porque el provisorio nunca se publicó.
 - AT-19. Revisión numérica; conservar ID en correcciones menores, nuevo ID en cambios sustanciales.
-- AT-20. Tablas independientes para preferencias, favoritas, historial preguntas, historial cierre, encuentro activo y metadatos. El contenido validado se distribuye dentro de la app y se conserva en Cache Storage, no en IndexedDB.
+- AT-20. Tablas independientes para preferencias, favoritas, historial preguntas, historial cierre, encuentro activo y metadatos. El contenido validado se distribuye dentro de la app y se conserva en Cache Storage, no en IndexedDB; excepción (1.2): el mazo pago descargado se guarda en IndexedDB (tabla content).
 - AT-21. Favoritas e historial referencian IDs, no duplican textos.
 - AT-22. Registrar mostradas y jugadas independientemente.
 - AT-23. Conservar estado completo para recuperación exacta.
@@ -112,7 +112,7 @@ Diseño pausado por decisión del responsable. Carta, transición y cierre tiene
 - AT-38. Guardar turno, historial y estado mediante transacciones.
 - AT-39. Aleatoriedad reproducible y pruebas de selección, turnos, modos, agotamiento y recuperación.
 ### 4.5 Persistencia
-- AT-40. IndexedDB fuente persistente de datos locales del jugador y metadatos, no del contenido del mazo; Zustand estado activo, sin duplicar en LocalStorage.
+- AT-40. IndexedDB fuente persistente de datos locales del jugador y metadatos, no del contenido del mazo (salvo el mazo pago descargado, 1.2); Zustand estado activo, sin duplicar en LocalStorage.
 - AT-41. Guardado inmediato por acción relevante, no por intervalo o cierre.
 - AT-42. Recuperar pantalla, pregunta, turno, reflexión y demás estados sin nueva selección aleatoria.
 - AT-43. Favoritas, nombres e historial sin vencimiento mientras almacenamiento disponible.
@@ -127,7 +127,7 @@ Diseño pausado por decisión del responsable. Carta, transición y cierre tiene
 ### 4.6 PWA
 - AT-52. Vite PWA Plugin + Workbox + injectManifest.
 - AT-53. Tipografías, iconos, logos y recursos locales; sin dependencias externas durante juego.
-- AT-54. Descargar y verificar todos los recursos/contenidos antes de declarar offline disponible. El contenido validado se distribuye dentro de la app y se conserva en Cache Storage, sin copiarlo a IndexedDB.
+- AT-54. Descargar y verificar todos los recursos/contenidos antes de declarar offline disponible. El contenido validado se distribuye dentro de la app y se conserva en Cache Storage, sin copiarlo a IndexedDB; el mazo pago se descarga tras validar el acceso y se guarda en IndexedDB (1.2).
 - AT-55. Preparación en segundo plano; permitir jugar online cuando contenido disponible.
 - AT-56. Continuar sin alertas ante pérdida de conexión; informar solo al usar función que requiere red.
 - AT-57. Manifiesto PWA standalone, identidad propia, instalación opcional.
@@ -155,10 +155,10 @@ Diseño pausado por decisión del responsable. Carta, transición y cierre tiene
 - AT-78. Priorizar infraestructura gratuita mientras suficiente; evaluar ampliaciones.
 ### 4.8 Escalabilidad comercial
 - AT-79. Preparar funcionalidades comerciales sin implementarlas en 0.1.
-- AT-80. Supabase candidato preferente sujeto a evaluación futura.
+- AT-80. Se empieza con Netlify Blobs (1.2); Supabase sigue como candidato futuro.
 - AT-81. Distinguir mazos, productos, compras, licencias, códigos y activaciones.
 - AT-82. Interfaz desacoplada de acceso a mazos; inicialmente sin validación comercial.
-- AT-83. Preparar licencias futuras mediante códigos validados en servidor.
+- AT-83. Acceso con email de la compra + número de pedido validados en servidor, sin códigos (1.2).
 - AT-84. Registro y límites configurables de activaciones, sin identificación invasiva.
 - AT-85. Descargas autorizadas en versión comercial, sin contenido pago en archivos públicos.
 - AT-86. Juego offline tras validar acceso y descargar contenido autorizado.
@@ -167,7 +167,7 @@ Diseño pausado por decisión del responsable. Carta, transición y cierre tiene
 - AT-89. Preparar futuro panel de mazos, contenido, licencias y compras.
 - AT-90. Separar datos comerciales y privados de encuentros.
 - AT-91. Postergar precios, vencimientos, límites, recuperación y modelos de licencias al plan comercial.
-- AT-92. Sin pagos, backend comercial, autenticación, licencias ni panel administrativo en 0.1.
+- AT-92. (1.2) Se permiten backend comercial mínimo (Netlify Functions + Blobs), acceso pago por compra de Impultienda y la pantalla de soporte `#admin`. Se mantienen fuera los pagos propios, la autenticación de usuarios y el panel administrativo completo.
 
 ## 5. Contratos y organización de implementación
 
@@ -220,7 +220,7 @@ Aceptación: iniciar/continuar/finalizar cuatro modos; alternancia consistente; 
 
 ## 8. Pendientes reales y reglas para IA
 
-Pendientes inmediatos: selección de 30 preguntas y 10 reflexiones reales, repositorio/entornos, implementación y pruebas. Diseño: referencias restantes, contraste, animaciones complejas postergables. Manual editorial completo y banco comercial no bloquean núcleo. Plan comercial, legal, licencias, pagos, backend, métricas y panel administrativo pendientes para etapa posterior. Lista de espera y feedback: servicio online separado del juego definido como Netlify Forms; feedback accesible también por /#feedback. Nunca enviar nombres, preguntas, respuestas ni historial.
+Pendientes inmediatos: selección de 30 preguntas y 10 reflexiones reales, repositorio/entornos, implementación y pruebas. Diseño: referencias restantes, contraste, animaciones complejas postergables. Manual editorial completo y banco comercial no bloquean núcleo. Acceso pago implementado (PRESENTES_ACCESO_PAGO.md). Pendientes para etapa posterior: varios mazos pagos por dispositivo, métricas, panel administrativo completo, instrucciones del juego opcionales, paso a paso de «No molestar» en Android y iPhone, y el orden del catálogo futuro. Lista de espera y feedback: servicio online separado del juego definido como Netlify Forms; feedback accesible también por /#feedback. Nunca enviar nombres, preguntas, respuestas ni historial.
 
 Reglas: consultar este documento antes de programar; no agregar ni quitar funcionalidades aprobadas, no reinterpretar diseños; separar contenido y código; conservar IDs; ejecutar pruebas y registrar cambios; informar limitaciones y decisiones no autorizadas; pedir resolución solo ante contradicción material; no publicar producción sin autorización. Mantener AGENTS.md breve apuntando a este documento, sin copiarlo entero. No confundir planificación con implementación. Las referencias visuales originales deben acompañar el Markdown cuando se trabaje en otra herramienta.
 
@@ -238,3 +238,21 @@ Decisiones aprobadas el 11/12/2026.
 6. Bordes de campos y controles #8C8882 (WCAG 1.4.11); #C8C3BA reservado para tarjetas y elementos decorativos. Sección 2.
 7. Netlify Forms para lista de espera y feedback, separados del juego, sin envío de nombres, preguntas, respuestas ni historial; acceso directo /#feedback. Secciones 3 (Acceso y configuración; Datos, errores y offline; Contenido y validación), 4.7 (AT-76) y 8.
 8. Entorno de pruebas presentes-pruebas.netlify.app (develop, sin protección de acceso, no indexado) y producción app.presentes.com.ar (main, aprobación explícita). Secciones 4.2 (AT-10), 4.7 (AT-69) y 5 (Publicación).
+
+## Cambios 1.1 → 1.2
+
+Decisiones aprobadas del 11/12/2026 al 14/12/2026.
+
+1. **Acceso pago** (PRESENTES_ACCESO_PAGO.md, aprobado el 11/12/2026): venta en Impultienda, acceso con email + número de pedido, 2 dispositivos por compra, muestra gratis de 5 preguntas, revalidación cada 7 días, revocación por reembolso o contracargo, Netlify Functions + Blobs, mazo pago descargado y guardado en IndexedDB. Pantalla de soporte `#admin` (13/12/2026). Secciones 1, 3 (Datos, errores y offline), 4.8 (AT-80, AT-83, AT-92) y 8.
+2. **Rediseño visual** aprobado en el lienzo «Presentes · Pantallas del juego» (13/12/2026) y ajustado con la devolución de la vista previa (13–14/12/2026). Sección 2 y tabla de pantallas:
+   - logo pequeño con un punto a cada lado en todas las pantallas;
+   - botón principal fijo a 64px del borde inferior; difuminado detrás del botón flotante de la Selección (excepción al «sin degradados»);
+   - colores por nivel en Carta y Transición (subrayado, puntos del logo, comillas); selectores de nivel en su color;
+   - pregunta con centrado óptico (reemplaza el 29 % de altura);
+   - Transición crema con «Ahora le toca a … (contesta …)» (reemplaza fondo amarillo y «Es el turno de»);
+   - Cierre azul #1C2D9E con «Siempre hay algo más por descubrir…»;
+   - «Nuestras cartas favoritas»; radio 16px en tarjetas y recuadros.
+3. **Tamaños de letra** 32/38/44 px con el más chico como inicial. Sección 3 (Favoritas, compartir, accesibilidad).
+4. **Quién contesta** visible en Transición y Carta. Sección 3 (Juego y cierre).
+5. **Catálogo futuro:** Niños, Mamá y Papá, Abuelas y abuelos, Amigos y Nido; precio de Parejas. Sección 1.
+6. **Progresivo** mantiene el intervalo 1–10 (el lienzo mostraba 3/5/7/10; se conservó la regla aprobada).
