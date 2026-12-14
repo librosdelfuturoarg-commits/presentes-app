@@ -64,6 +64,8 @@ test('sin conexión, activar lo informa sin intentar', async ({ page, context })
   await page.getByLabel('Email de la compra').fill('sofia@example.com')
   await page.getByLabel('Número de pedido').fill('1042')
   await context.setOffline(true)
+  // WebKit a veces tarda en reflejar el modo sin conexión: esperar a que el navegador lo informe.
+  await page.waitForFunction(() => navigator.onLine === false)
   await page.getByRole('button', { name: 'Activar' }).click()
   await expect(page.getByText('Para activar necesitan conexión a internet.')).toBeVisible()
   await context.setOffline(false)
@@ -151,4 +153,13 @@ test('en Chrome o Safari no aparece el aviso del navegador interno', async ({ pa
   await page.goto('/#activar')
   await expect(page.getByLabel('Email de la compra')).toBeVisible()
   await expect(page.getByRole('note', { name: 'Abrir en el navegador' })).toHaveCount(0)
+})
+
+test('muestra gratis: links para comprar y para pedir ayuda', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Empezar', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Comprar el mazo completo' })).toHaveAttribute('href', /presentes\.impultienda\.ar\/o\/mazo-parejas\?utm_source=app/)
+  await page.goto('/#activar')
+  await expect(page.getByRole('link', { name: 'Comprar el mazo completo' })).toHaveAttribute('href', /utm_medium=muestra/)
+  await expect(page.getByRole('link', { name: /formulario de contacto/ })).toHaveAttribute('href', 'https://presentes.com.ar/contacto')
 })

@@ -19,6 +19,7 @@ const deckSchema = z.object({
   waitlistUrl: z.string().nullable(),
   buyUrl: z.string().nullable().optional(),
   supportEmail: z.string().nullable().optional(),
+  supportUrl: z.string().url().nullable().optional(),
 })
 
 const questionSchema = z.object({

@@ -10,6 +10,8 @@ export function Activate() {
   const activateAccess = useApp((s) => s.activateAccess)
   const content = useApp((s) => s.content)
   const support = content?.deck.supportEmail
+  const supportUrl = content?.deck.supportUrl
+  const buyUrl = content?.sample ? content?.deck.buyUrl : null
   const [email, setEmail] = useState('')
   const [pedido, setPedido] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle')
@@ -92,6 +94,14 @@ export function Activate() {
         </section>
       )}
       <p className="muted">Usen el email con el que compraron y el número de pedido que figura en el mail de la compra.</p>
+      {buyUrl && (
+        <p className="small">
+          ¿Todavía no lo compraron?{' '}
+          <a href={buyUrl} target="_blank" rel="noopener" style={{ fontWeight: 600 }}>
+            Comprar el mazo completo
+          </a>
+        </p>
+      )}
       <form className="stack" style={{ gap: 16 }} onSubmit={submit} noValidate>
         <div className="field">
           <label htmlFor="ac-email">Email de la compra</label>
@@ -113,6 +123,15 @@ export function Activate() {
           Volver
         </button>
       </form>
+      {supportUrl && !support && (
+        <p className="small">
+          ¿No pueden activar?{' '}
+          <a href={supportUrl} target="_blank" rel="noopener" style={{ fontWeight: 600 }}>
+            Escríbannos desde el formulario de contacto
+          </a>{' '}
+          y lo resolvemos.
+        </p>
+      )}
       <p className="small muted" style={{ marginTop: 'auto' }}>
         Solo usamos estos datos para confirmar la compra. Lo que juegan no sale de su dispositivo.
       </p>
