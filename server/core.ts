@@ -33,6 +33,9 @@ export interface Purchase {
 export interface KV {
   get<T>(key: string): Promise<T | null>
   set<T>(key: string, value: T): Promise<void>
+  /** Claves que empiezan con el prefijo (para respaldos). */
+  list(prefix: string): Promise<string[]>
+  delete(key: string): Promise<void>
 }
 
 export class MemoryKV implements KV {
@@ -43,6 +46,12 @@ export class MemoryKV implements KV {
   }
   async set<T>(key: string, value: T) {
     this.data.set(key, JSON.stringify(value))
+  }
+  async list(prefix: string) {
+    return [...this.data.keys()].filter((k) => k.startsWith(prefix)).sort()
+  }
+  async delete(key: string) {
+    this.data.delete(key)
   }
 }
 

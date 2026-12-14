@@ -187,3 +187,31 @@ test('administración (#admin): registrar a mano una compra que Impultienda no a
   await expect(page.getByText('0 de 4')).toBeVisible()
   expect(calls.at(-1)).toMatchObject({ accion: 'registrar', pedido: '2077', email: 'mariana@example.com' })
 })
+
+test('administración (#admin): descargar respaldo y restaurar una copia automática', async ({ page, context }) => {
+  const calls: Record<string, unknown>[] = []
+  const snap = { version: 1, creado: '2026-12-14T03:00:00Z', compras: { '1042': { emailHash: 'h', mazos: ['parejas-soft'], productos: [], estado: 'activa', dispositivos: [], prueba: false, creada: 'x', eventos: [] } } }
+  await context.route('**/api/admin', async (r) => {
+    const body = JSON.parse(r.request().postData() ?? '{}')
+    calls.push(body)
+    const res =
+      body.accion === 'exportar'
+        ? { ok: true, accion: 'exportar', pedido: '', respaldo: snap }
+        : body.accion === 'respaldos'
+          ? { ok: true, accion: 'respaldos', pedido: '', fechas: [{ fecha: '2026-12-14', compras: 1 }] }
+          : { ok: true, accion: 'restaurar', pedido: '', restauradas: 1, copiaPrevia: 'antes-de-restaurar-x' }
+    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(res) })
+  })
+  await page.goto('/#admin')
+  await page.getByLabel('Clave de administración').fill('una-clave-de-prueba-larga')
+  const dl = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Descargar respaldo' }).click()
+  expect((await dl).suggestedFilename()).toMatch(/^presentes-compras-\d{4}-\d{2}-\d{2}\.json$/)
+  await page.getByRole('button', { name: 'Ver copias automáticas' }).click()
+  await expect(page.getByText('2026-12-14 · 1 compras')).toBeVisible()
+  await page.getByRole('button', { name: 'Restaurar', exact: true }).click()
+  await page.getByRole('button', { name: 'Sí, restaurar' }).click()
+  await expect(page.getByText(/se restauraron 1 compras/)).toBeVisible()
+  expect(calls.map((c) => c.accion)).toEqual(['exportar', 'respaldos', 'restaurar'])
+  expect(calls.at(-1)).toMatchObject({ fecha: '2026-12-14' })
+})

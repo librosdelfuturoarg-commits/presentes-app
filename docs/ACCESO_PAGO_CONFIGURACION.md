@@ -56,6 +56,13 @@ Marcarla como secreta, con el alcance de Functions, y después **Deploys → Tri
 
 La clave se usa solo mientras la pantalla está abierta: no se guarda en el dispositivo. Después de 10 claves incorrectas desde la misma conexión, la administración se frena por una hora.
 
+### Respaldo de las compras
+
+- **Automático:** todos los días una función programada copia el registro de compras al depósito «presentes-respaldos» de Netlify Blobs. Se conservan los últimos 30 días. En Netlify → Logs → Functions → `respaldo` se ve cada copia.
+- **Manual (recomendado una vez por semana):** en `#admin` → **Descargar respaldo**. Baja un archivo `presentes-compras-AAAA-MM-DD.json`. Guardarlo en un lugar privado fuera de Netlify (por ejemplo, Google Drive). No incluye emails en claro, solo el hash.
+- **Restaurar:** en `#admin` → **Ver copias automáticas** → **Restaurar**, o **Restaurar desde un archivo**. Cada pedido del respaldo vuelve a su estado de ese momento (estado, mazos y dispositivos); las compras registradas después se conservan. Antes de restaurar se guarda una copia del estado actual en el mismo depósito, por si hay que deshacerlo.
+- **Cuándo restaurar:** solo si el registro se dañó (por ejemplo, compras que desaparecieron o cambiaron de estado sin reembolso). Ojo: restaurar también devuelve reembolsos y liberaciones posteriores al respaldo a su estado anterior en esos pedidos.
+
 ### Otros
 
 - **Para corregir un email mal escrito en una compra,** pedírselo a Claude con el número de pedido (todavía no está en la pantalla de administración).

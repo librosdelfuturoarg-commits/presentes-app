@@ -2,7 +2,7 @@
  * Cliente de /api/admin (soporte del acceso pago). La clave de administración la escribe
  * la persona responsable en la pantalla #admin; se usa solo en memoria y no se guarda.
  */
-export type AdminAction = 'ver' | 'liberar' | 'reintentos' | 'registrar'
+export type AdminAction = 'ver' | 'liberar' | 'reintentos' | 'registrar' | 'exportar' | 'respaldos' | 'restaurar'
 export interface AdminView {
   accion: AdminAction
   pedido: string
@@ -13,14 +13,19 @@ export interface AdminView {
   dispositivos?: { alta: string; ultimo: string }[]
   maxDispositivos?: number
   emailCoincide?: boolean
+  respaldo?: unknown
+  fechas?: { fecha: string; compras: number }[]
+  restauradas?: number
+  copiaPrevia?: string
 }
-export type AdminCallError = 'sin_configurar' | 'no_autorizado' | 'demasiados_intentos' | 'datos_invalidos' | 'no_encontrada' | 'ya_existe' | 'offline' | 'error'
+export type AdminCallError = 'sin_configurar' | 'no_autorizado' | 'demasiados_intentos' | 'datos_invalidos' | 'no_encontrada' | 'ya_existe' | 'respaldo_invalido' | 'offline' | 'error'
 
 export async function adminCall(
   clave: string,
   accion: AdminAction,
   pedido: string,
   email?: string,
+  extra?: Record<string, unknown>,
 ): Promise<{ ok: true; data: AdminView } | { ok: false; error: AdminCallError }> {
   if (!navigator.onLine) return { ok: false, error: 'offline' }
   try {
@@ -28,7 +33,7 @@ export async function adminCall(
       method: 'POST',
       cache: 'no-store',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${clave}` },
-      body: JSON.stringify({ accion, pedido, ...(email ? { email } : {}) }),
+      body: JSON.stringify({ accion, pedido, ...(email ? { email } : {}), ...(extra ?? {}) }),
     })
     const body = (await res.json().catch(() => null)) as ({ ok: boolean; error?: AdminCallError } & AdminView) | null
     if (body?.ok) return { ok: true, data: body }
