@@ -43,7 +43,7 @@ test('activar con email y pedido descarga el mazo completo y queda guardado', as
 
 for (const [error, text] of [
   ['no_encontrada', 'No encontramos una compra con esos datos.'],
-  ['limite_dispositivos', 'Esta compra ya se activó en 2 dispositivos.'],
+  ['limite_dispositivos', 'Esta compra ya se activó en 4 dispositivos.'],
   ['revocada', 'Esta compra fue reembolsada o anulada'],
   ['demasiados_intentos', 'Hubo demasiados intentos.'],
 ] as const) {
@@ -118,17 +118,37 @@ test('administración (#admin): ver una compra y liberar sus dispositivos', asyn
     const body = JSON.parse(r.request().postData() ?? '{}')
     calls.push({ auth: r.request().headers()['authorization'] ?? null, body })
     const dispositivos = body.accion === 'liberar' ? [] : [{ alta: '2026-12-11T10:00:00Z', ultimo: '2026-12-12T10:00:00Z' }, { alta: '2026-12-12T11:00:00Z', ultimo: '2026-12-12T11:00:00Z' }]
-    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, accion: body.accion, pedido: '999999', estado: 'activa', mazos: ['parejas-soft'], prueba: true, creada: '2026-12-11T10:00:00Z', dispositivos }) })
+    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, accion: body.accion, pedido: '999999', estado: 'activa', mazos: ['parejas-soft'], prueba: true, creada: '2026-12-11T10:00:00Z', dispositivos, maxDispositivos: 4 }) })
   })
   await page.goto('/#admin')
   await expect(page.getByRole('heading', { name: 'Administración' })).toBeVisible()
   await page.getByLabel('Clave de administración').fill('una-clave-de-prueba-larga')
   await page.getByLabel('Número de pedido').fill('999999')
   await page.getByRole('button', { name: 'Ver estado' }).click()
-  await expect(page.getByText('2 de 2')).toBeVisible()
+  await expect(page.getByText('2 de 4')).toBeVisible()
   await page.getByRole('button', { name: 'Liberar dispositivos' }).click()
   await page.getByRole('button', { name: 'Sí, liberar' }).click()
-  await expect(page.getByText('0 de 2')).toBeVisible()
+  await expect(page.getByText('0 de 4')).toBeVisible()
   expect(calls.map((c) => c.body.accion)).toEqual(['ver', 'liberar'])
   expect(calls.every((c) => c.auth === 'Bearer una-clave-de-prueba-larga')).toBe(true)
+})
+
+test.describe('dentro del navegador de Instagram', () => {
+  test.use({
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 320.0.0.0 (iPhone14,5; iOS 17_5)',
+  })
+  test('Activar avisa que lo abran en su navegador y deja activar igual', async ({ page }) => {
+    await page.goto('/#activar')
+    const note = page.getByRole('note', { name: 'Abrir en el navegador' })
+    await expect(note).toContainText('Están dentro de Instagram.')
+    await expect(note).toContainText('Abrir en Safari')
+    await expect(page.getByLabel('Email de la compra')).toBeVisible()
+  })
+})
+
+test('en Chrome o Safari no aparece el aviso del navegador interno', async ({ page }) => {
+  await page.goto('/#activar')
+  await expect(page.getByLabel('Email de la compra')).toBeVisible()
+  await expect(page.getByRole('note', { name: 'Abrir en el navegador' })).toHaveCount(0)
 })

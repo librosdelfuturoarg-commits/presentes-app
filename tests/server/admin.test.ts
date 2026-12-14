@@ -9,6 +9,8 @@ const NOW = new Date('2026-12-20T12:00:00Z')
 const DEV1 = '11111111-1111-4111-8111-111111111111'
 const DEV2 = '22222222-2222-4222-8222-222222222222'
 const DEV3 = '33333333-3333-4333-8333-333333333333'
+const DEV4 = '44444444-4444-4444-8444-444444444444'
+const DEV5 = '55555555-5555-4555-8555-555555555555'
 
 async function kvWithPurchase() {
   const kv = new MemoryKV()
@@ -58,15 +60,14 @@ describe('administración del acceso', () => {
 
   it('liberar vacía solo los dispositivos y permite volver a activar', async () => {
     const kv = await kvWithPurchase()
-    await activate(kv, DEV1)
-    await activate(kv, DEV2)
-    expect((await activate(kv, DEV3)).body).toEqual({ ok: false, error: 'limite_dispositivos' })
+    for (const d of [DEV1, DEV2, DEV3, DEV4]) await activate(kv, d)
+    expect((await activate(kv, DEV5)).body).toEqual({ ok: false, error: 'limite_dispositivos' })
     const r = await admin(kv, { accion: 'liberar', pedido: '1042' })
-    expect(r.body).toMatchObject({ ok: true, estado: 'activa', dispositivos: [] })
+    expect(r.body).toMatchObject({ ok: true, estado: 'activa', dispositivos: [], maxDispositivos: 4 })
     const rec = await kv.get<Purchase>('compras/1042')
     expect(rec).toMatchObject({ estado: 'activa', mazos: ['parejas-soft'], dispositivos: [] })
     expect(rec!.eventos[0]).toBe('evt_1')
-    expect((await activate(kv, DEV3)).body).toMatchObject({ ok: true })
+    expect((await activate(kv, DEV5)).body).toMatchObject({ ok: true })
   })
 
   it('reintentos reinicia el freno de activación del pedido', async () => {

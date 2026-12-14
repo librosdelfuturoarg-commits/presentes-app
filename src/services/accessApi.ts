@@ -53,7 +53,7 @@ export const ACCESS_MESSAGES: Record<AccessError, string> = {
   no_encontrada:
     'No encontramos una compra con esos datos. Revisen que el email sea el mismo que usaron al comprar. Si pagaron con un medio que se acredita después, puede tardar un rato.',
   revocada: 'Esta compra fue reembolsada o anulada, así que no se puede activar.',
-  limite_dispositivos: 'Esta compra ya se activó en 2 dispositivos.',
+  limite_dispositivos: 'Esta compra ya se activó en 4 dispositivos.',
   demasiados_intentos: 'Hubo demasiados intentos. Esperen un rato y prueben de nuevo.',
   sin_acceso: 'No pudimos confirmar el acceso. Vuelvan a activar con el email y el número de pedido.',
   mazo_inexistente: 'No pudimos descargar el mazo. Prueben de nuevo en un rato.',

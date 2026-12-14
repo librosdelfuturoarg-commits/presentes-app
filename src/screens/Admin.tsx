@@ -103,7 +103,7 @@ export function Admin() {
           <p>Registrada: {fecha(data.creada)}</p>
           {data.emailCoincide !== undefined && <p>Email: {data.emailCoincide ? 'coincide con la compra' : 'NO coincide con la compra'}</p>}
           <p>
-            Dispositivos: <strong>{data.dispositivos?.length ?? 0} de 2</strong>
+            Dispositivos: <strong>{data.dispositivos?.length ?? 0} de {data.maxDispositivos ?? 4}</strong>
           </p>
           {data.dispositivos?.map((d, i) => (
             <p key={i} className="small muted">

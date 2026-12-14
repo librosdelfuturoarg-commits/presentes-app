@@ -243,7 +243,7 @@ Decisiones aprobadas el 11/12/2026.
 
 Decisiones aprobadas del 11/12/2026 al 14/12/2026.
 
-1. **Acceso pago** (PRESENTES_ACCESO_PAGO.md, aprobado el 11/12/2026): venta en Impultienda, acceso con email + número de pedido, 2 dispositivos por compra, muestra gratis de 5 preguntas, revalidación cada 7 días, revocación por reembolso o contracargo, Netlify Functions + Blobs, mazo pago descargado y guardado en IndexedDB. Pantalla de soporte `#admin` (13/12/2026). Secciones 1, 3 (Datos, errores y offline), 4.8 (AT-80, AT-83, AT-92) y 8.
+1. **Acceso pago** (PRESENTES_ACCESO_PAGO.md, aprobado el 11/12/2026): venta en Impultienda, acceso con email + número de pedido, 4 dispositivos por compra (subido de 2 el 14/12/2026), muestra gratis de 5 preguntas, revalidación cada 7 días, revocación por reembolso o contracargo, Netlify Functions + Blobs, mazo pago descargado y guardado en IndexedDB. Pantalla de soporte `#admin` (13/12/2026). Secciones 1, 3 (Datos, errores y offline), 4.8 (AT-80, AT-83, AT-92) y 8.
 2. **Rediseño visual** aprobado en el lienzo «Presentes · Pantallas del juego» (13/12/2026) y ajustado con la devolución de la vista previa (13–14/12/2026). Sección 2 y tabla de pantallas:
    - logo pequeño con un punto a cada lado en todas las pantallas;
    - botón principal fijo a 64px del borde inferior; difuminado detrás del botón flotante de la Selección (excepción al «sin degradados»);

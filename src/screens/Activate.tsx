@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Logo } from '../components/ui'
 import { useApp } from '../store/useApp'
 import { ACCESS_MESSAGES } from '../services/accessApi'
+import { androidChromeIntent, detectInApp } from '../utils/inAppBrowser'
 
 /** Activar el mazo completo con el email de la compra y el número de pedido (docs/ACCESO_PAGO.md §3). */
 export function Activate() {
@@ -13,6 +14,17 @@ export function Activate() {
   const [pedido, setPedido] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle')
   const [msg, setMsg] = useState<string | null>(null)
+  const [inApp] = useState(() => detectInApp())
+  const [copied, setCopied] = useState(false)
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(location.href)
+      setCopied(true)
+    } catch {
+      setCopied(false)
+    }
+  }
 
   function back() {
     if (location.hash === '#activar') history.replaceState(null, '', location.pathname + location.search)
@@ -60,6 +72,25 @@ export function Activate() {
         <Logo />
       </div>
       <h1 className="title">Activen su mazo.</h1>
+      {inApp && (
+        <section className="banner" role="note" aria-label="Abrir en el navegador" style={{ display: 'grid', gap: 10 }}>
+          <p>
+            <strong>Están dentro de {inApp.app}.</strong> Para no perder el acceso, abran Presentes en {inApp.ios ? 'Safari' : inApp.android ? 'Chrome' : 'su navegador'} y actívenlo ahí: lo que se activa dentro de {inApp.app} queda guardado aparte.
+          </p>
+          {inApp.android ? (
+            <a className="btn primary" href={androidChromeIntent(location.href)}>
+              Abrir en Chrome
+            </a>
+          ) : (
+            <p className="small">
+              Toquen <strong>···</strong> (arriba a la derecha) y elijan <strong>«Abrir en el navegador»</strong> o <strong>«Abrir en Safari»</strong>.
+            </p>
+          )}
+          <button className="btn-text" onClick={() => void copyLink()}>
+            {copied ? 'Link copiado: péguenlo en su navegador' : 'Copiar el link'}
+          </button>
+        </section>
+      )}
       <p className="muted">Usen el email con el que compraron y el número de pedido que figura en el mail de la compra.</p>
       <form className="stack" style={{ gap: 16 }} onSubmit={submit} noValidate>
         <div className="field">
