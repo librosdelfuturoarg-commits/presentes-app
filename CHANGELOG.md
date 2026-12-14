@@ -1,5 +1,8 @@
 # Changelog
 
+## Rama diseno/icono — 2026-12-14 (pendiente de aprobación)
+- Ícono nuevo de la marca: «p» negra con un punto amarillo a cada lado, sobre crema (opción B, elegida por Alexis). Reemplaza la «P» amarilla en el favicon, el ícono de la app instalada (192, 512 y maskable) y el ícono de iPhone. La animación de apertura sigue con la «P» amarilla. La web (presentes.com.ar) usa el mismo ícono.
+
 ## Rama admin/respaldo — 2026-12-14 (pendiente de aprobación)
 - Respaldo del registro de compras:
   - Copia automática diaria (función programada `respaldo`, `@daily`) al depósito de Netlify Blobs «presentes-respaldos»; conserva 30 días.
