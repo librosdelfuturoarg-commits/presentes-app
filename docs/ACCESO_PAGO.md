@@ -7,7 +7,7 @@ Este documento no se implementa en la 0.1.0 que prueban las parejas. Se desarrol
 ## 1. Decisiones aprobadas (11/12/2026)
 
 1. **Venta por Impultienda.** El comprador accede con el **email de su compra + número de pedido**. No hay códigos ni mails propios.
-2. **Hasta 2 dispositivos por compra** (los dos celulares de la pareja).
+2. **Hasta 4 dispositivos por compra** (subido de 2 a 4 el 14/12/2026: el navegador interno de Instagram/Facebook y la app instalada en iPhone guardan aparte y cuentan como dispositivos distintos).
 3. **Muestra gratis:** quien no compró puede jugar una muestra corta (propuesta: 5 preguntas de Descubrir del mazo Parejas).
 4. **Almacenamiento de los accesos: Netlify Blobs** (mismo hosting, gratis a esta escala). Supabase queda como opción futura si el catálogo y las licencias crecen (AT-80).
 5. **La tienda de Presentes en Impultienda la crea Alexis.**
@@ -25,7 +25,7 @@ Este documento no se implementa en la 0.1.0 que prueban las parejas. Se desarrol
 2. Recibe el mail de entrega de Impultienda. El producto entregado es un link **igual para todos**: `https://app.presentes.com.ar/#activar`. La descripción del producto y la página de agradecimiento indican: «Entrá con el email de tu compra y tu número de pedido».
 3. En la app, la pantalla **Activar Presentes** pide email y número de pedido. Con conexión, se valida en segundos, se descarga el mazo y queda en el dispositivo.
 4. Desde ahí juega como hoy, también sin conexión.
-5. En un segundo celular repite lo mismo. Un tercero recibe el mensaje «Esta compra ya se activó en 2 dispositivos» y el contacto de soporte.
+5. En otro celular o navegador repite lo mismo, hasta 4. El quinto recibe el mensaje «Esta compra ya se activó en 4 dispositivos» y el contacto de soporte. Si la pantalla Activar se abre dentro de Instagram, Facebook, Messenger o TikTok, avisa que la abran en su navegador (en Android, con un botón «Abrir en Chrome»), y deja activar igual.
 6. Sin compra, en la selección de mazos ve **Parejas · Muestra gratis** (5 preguntas) y el botón para comprar.
 
 Mensajes de error, cercanos y sin códigos técnicos:
@@ -104,7 +104,7 @@ Clave: número de pedido. Valor:
 - **AT-83 (códigos validados en servidor):** se cumple con email + número de pedido validados en servidor, sin códigos.
 - **AT-80:** se empieza con Netlify Blobs. Supabase sigue como candidato futuro.
 - **Nuevas reglas:**
-  - 2 dispositivos por compra;
+  - 4 dispositivos por compra;
   - muestra gratis de 5 preguntas;
   - revalidación cada 7 días;
   - revocación por reembolso o contracargo;

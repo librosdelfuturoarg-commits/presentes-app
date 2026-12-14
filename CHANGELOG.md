@@ -1,5 +1,11 @@
 # Changelog
 
+## Rama fix/dispositivos-navegador — 2026-12-14 (pendiente de aprobación)
+- Límite de dispositivos por compra: de 2 a 4. El navegador interno de Instagram/Facebook y la app instalada en iPhone guardan aparte y contaban como dispositivos distintos.
+- Pantalla Activar: si se abre dentro de Instagram, Facebook, Messenger o TikTok, avisa que la abran en su navegador; en Android ofrece «Abrir en Chrome», en iPhone explica cómo abrir en Safari; siempre ofrece «Copiar el link» y deja activar igual.
+- Administración: muestra «X de 4» dispositivos.
+- Pruebas: detección de navegadores internos (3 unitarias), límite de 4 (servidor) y aviso en Activar (2 E2E).
+
 ## Rama diseno/pantallas — rediseño visual — 2026-12-13 (pendiente de aprobación)
 Basado en el lienzo «Presentes · Pantallas del juego» aprobado por Alexis.
 - Logo nuevo en todas las pantallas: «presentes» con un punto amarillo a cada lado, chico y centrado arriba.

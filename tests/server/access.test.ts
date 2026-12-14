@@ -130,13 +130,13 @@ describe('activación', () => {
     expect(b.body).toEqual({ ok: false, error: 'no_encontrada' })
   })
 
-  it('hasta 2 dispositivos; el mismo dispositivo puede reactivar', async () => {
+  it('hasta 4 dispositivos; el mismo dispositivo puede reactivar', async () => {
     await buy()
     const act = (d: string) => handleActivate({ email: 'sofia@example.com', pedido: '1042', dispositivo: d }, 'ip1', env, kv, NOW)
+    const devs = [DEV1, DEV2, DEV3, '44444444-4444-4444-8444-444444444444']
+    for (const d of devs) expect((await act(d)).status).toBe(200)
     expect((await act(DEV1)).status).toBe(200)
-    expect((await act(DEV2)).status).toBe(200)
-    expect((await act(DEV1)).status).toBe(200)
-    expect((await act(DEV3)).body).toEqual({ ok: false, error: 'limite_dispositivos' })
+    expect((await act('55555555-5555-4555-8555-555555555555')).body).toEqual({ ok: false, error: 'limite_dispositivos' })
   })
 
   it('rechaza datos mal formados', async () => {

@@ -3,7 +3,7 @@
  * Protegida con ADMIN_SECRET (variable de entorno de Netlify, nunca en el código ni en el frontend).
  * Solo toca la compra del pedido indicado: nunca datos del juego, que viven en el dispositivo.
  */
-import { emailHash, normalizeOrder, RATE, safeEqual, type Env, type KV, type Purchase } from './core'
+import { emailHash, MAX_DEVICES, normalizeOrder, RATE, safeEqual, type Env, type KV, type Purchase } from './core'
 
 export type AdminAction = 'ver' | 'liberar' | 'reintentos'
 export type AdminError = 'sin_configurar' | 'no_autorizado' | 'demasiados_intentos' | 'datos_invalidos' | 'no_encontrada'
@@ -15,6 +15,7 @@ export interface AdminView {
   prueba: boolean
   creada: string
   dispositivos: { alta: string; ultimo: string }[]
+  maxDispositivos: number
   emailCoincide?: boolean
 }
 
@@ -35,6 +36,7 @@ const view = (pedido: string, rec: Purchase): AdminView => ({
   prueba: rec.prueba,
   creada: rec.creada,
   dispositivos: rec.dispositivos.map(({ alta, ultimo }) => ({ alta, ultimo })),
+  maxDispositivos: MAX_DEVICES,
 })
 
 export async function handleAdmin(

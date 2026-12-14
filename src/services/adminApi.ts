@@ -11,6 +11,7 @@ export interface AdminView {
   prueba?: boolean
   creada?: string
   dispositivos?: { alta: string; ultimo: string }[]
+  maxDispositivos?: number
   emailCoincide?: boolean
 }
 export type AdminCallError = 'sin_configurar' | 'no_autorizado' | 'demasiados_intentos' | 'datos_invalidos' | 'no_encontrada' | 'offline' | 'error'

@@ -4,7 +4,9 @@
  */
 import { createHmac, timingSafeEqual } from 'node:crypto'
 
-export const MAX_DEVICES = 2
+/** Dispositivos por compra. Subido de 2 a 4 (14/12/2026): el navegador de Instagram/Facebook
+ * y la app instalada en iPhone guardan aparte y cuentan como dispositivos distintos. */
+export const MAX_DEVICES = 4
 export const RATE = { perOrder: 10, perIp: 30, windowMs: 60 * 60 * 1000 }
 
 export interface Env {

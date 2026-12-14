@@ -49,7 +49,7 @@ Marcarla como secreta, con el alcance de Functions, y después **Deploys → Tri
 
 **Uso:** abrir `https://app.presentes.com.ar/#admin`, escribir la clave y el número de pedido. El email es opcional: si se completa, la pantalla dice si coincide con el de la compra (útil cuando alguien no puede activar).
 
-- **Ver estado:** si la compra está activa, reembolsada o en contracargo, qué mazos incluye y cuántos dispositivos la activaron (máximo 2), con fechas.
+- **Ver estado:** si la compra está activa, reembolsada o en contracargo, qué mazos incluye y cuántos dispositivos la activaron (máximo 4), con fechas.
 - **Liberar dispositivos:** vacía la lista de dispositivos de ese pedido, para que se pueda activar de nuevo (por ejemplo, alguien que cambió de celular). Los dispositivos que ya la tenían vuelven a la muestra gratis en su próximo control (hasta 7 días) y tienen que activarla otra vez. **Sus favoritas, historial y nombres no se borran:** reaparecen al volver a activar. Las demás compras de esa persona (otros pedidos) no se tocan.
 - **Borrar el freno de intentos:** si alguien probó muchas veces con datos incorrectos y quedó frenado, reinicia el contador de ese pedido.
 
