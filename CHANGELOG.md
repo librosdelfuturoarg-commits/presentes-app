@@ -1,5 +1,9 @@
 # Changelog
 
+## Rama admin/registrar-compra — 2026-12-14 (pendiente de aprobación)
+- Administración (`#admin`): «Registrar una compra a mano», para cuando el aviso de Impultienda no llegó y la compra figura pagada en Impultienda. Crea la compra activa (mazo Parejas) con el número de pedido y el email, sin dispositivos; no pisa una compra existente. Si después llega el aviso real del mismo pedido, se suma al registro y conserva los dispositivos; un reembolso o contracargo la revoca igual.
+- Pruebas: 3 del servidor (registro, no pisar, aviso posterior + reembolso) y 1 E2E.
+
 ## Rama fix/dispositivos-navegador — 2026-12-14 (pendiente de aprobación)
 - Límite de dispositivos por compra: de 2 a 4. El navegador interno de Instagram/Facebook y la app instalada en iPhone guardan aparte y contaban como dispositivos distintos.
 - Pantalla Activar: si se abre dentro de Instagram, Facebook, Messenger o TikTok, avisa que la abran en su navegador; en Android ofrece «Abrir en Chrome», en iPhone explica cómo abrir en Safari; siempre ofrece «Copiar el link» y deja activar igual.

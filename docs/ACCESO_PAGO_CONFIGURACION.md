@@ -52,10 +52,12 @@ Marcarla como secreta, con el alcance de Functions, y después **Deploys → Tri
 - **Ver estado:** si la compra está activa, reembolsada o en contracargo, qué mazos incluye y cuántos dispositivos la activaron (máximo 4), con fechas.
 - **Liberar dispositivos:** vacía la lista de dispositivos de ese pedido, para que se pueda activar de nuevo (por ejemplo, alguien que cambió de celular). Los dispositivos que ya la tenían vuelven a la muestra gratis en su próximo control (hasta 7 días) y tienen que activarla otra vez. **Sus favoritas, historial y nombres no se borran:** reaparecen al volver a activar. Las demás compras de esa persona (otros pedidos) no se tocan.
 - **Borrar el freno de intentos:** si alguien probó muchas veces con datos incorrectos y quedó frenado, reinicia el contador de ese pedido.
+- **Registrar una compra a mano:** para cuando alguien pagó pero no puede activar porque el aviso de Impultienda no llegó (al tocar «Ver estado» dice que no hay compra con ese pedido). Primero verificar en Impultienda que la compra está **pagada** y el email exacto. Pide número de pedido y email; registra la compra del mazo Parejas, activa y sin dispositivos. No pisa una compra existente. Si después llega el aviso de Impultienda, se suma; si hay reembolso, se revoca igual.
 
 La clave se usa solo mientras la pantalla está abierta: no se guarda en el dispositivo. Después de 10 claves incorrectas desde la misma conexión, la administración se frena por una hora.
 
 ### Otros
 
 - **Para corregir un email mal escrito en una compra,** pedírselo a Claude con el número de pedido (todavía no está en la pantalla de administración).
+- **Revisar las entregas del webhook** en Impultienda (Configuraciones → Webhooks) los primeros días después del lanzamiento: si alguna falla, registrar esa compra a mano.
 - **Netlify → Logs → Functions** muestra cada aviso recibido. Nunca muestra emails ni claves.

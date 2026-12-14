@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { emailHash, MemoryKV, type Env, type Purchase } from '../../server/core'
 import { ADMIN_MAX_FAILS, handleAdmin } from '../../server/admin'
 import { handleActivate } from '../../server/access'
+import { handleWebhook, type ProductMap } from '../../server/impultienda'
 
 const env: Env = { ACCESS_SECRET: 'acceso-secreto-de-prueba', EMAIL_PEPPER: 'pimienta-de-prueba' }
 const ADMIN = 'clave-de-admin-de-prueba-123'
@@ -81,5 +82,45 @@ describe('administración del acceso', () => {
   it('rechaza acciones desconocidas', async () => {
     const kv = await kvWithPurchase()
     expect((await admin(kv, { accion: 'borrar', pedido: '1042' })).body).toEqual({ ok: false, error: 'datos_invalidos' })
+  })
+
+  it('registrar a mano: crea la compra activa y se puede activar con ese email', async () => {
+    const kv = new MemoryKV()
+    const r = await admin(kv, { accion: 'registrar', pedido: '#2077', email: 'Mariana@Example.com' })
+    expect(r.body).toMatchObject({ ok: true, pedido: '2077', estado: 'activa', mazos: ['parejas-soft'], dispositivos: [], prueba: false })
+    expect(JSON.stringify(r.body)).not.toContain('emailHash')
+    const ok = await handleActivate({ email: 'mariana@example.com', pedido: '2077', dispositivo: DEV1 }, '9.9.9.9', env, kv, NOW)
+    expect(ok.body).toMatchObject({ ok: true })
+    const mal = await handleActivate({ email: 'otra@example.com', pedido: '2077', dispositivo: DEV2 }, '9.9.9.9', env, kv, NOW)
+    expect(mal.body).toEqual({ ok: false, error: 'no_encontrada' })
+  })
+
+  it('registrar a mano no pisa una compra existente y valida los datos', async () => {
+    const kv = await kvWithPurchase()
+    expect((await admin(kv, { accion: 'registrar', pedido: '1042', email: 'x@example.com' })).body).toEqual({ ok: false, error: 'ya_existe' })
+    expect((await admin(kv, { accion: 'registrar', pedido: '3000', email: 'sin-arroba' })).body).toEqual({ ok: false, error: 'datos_invalidos' })
+    expect((await admin(kv, { accion: 'registrar', pedido: '3000', email: 'a@example.com', mazo: 'inventado' })).body).toEqual({ ok: false, error: 'datos_invalidos' })
+    expect(await kv.get('compras/3000')).toBeNull()
+  })
+
+  it('si después llega el aviso real de Impultienda, se suma y conserva los dispositivos; un reembolso la revoca', async () => {
+    const kv = new MemoryKV()
+    await admin(kv, { accion: 'registrar', pedido: '2077', email: 'mariana@example.com' })
+    await handleActivate({ email: 'mariana@example.com', pedido: '2077', dispositivo: DEV1 }, '9.9.9.9', env, kv, NOW)
+    const map: ProductMap = { prod: ['parejas-soft'] }
+    const wenv = { ...env, IMPULTIENDA_WEBHOOK_SECRET: 'firma-de-prueba' }
+    const send = async (event: string, id: string) => {
+      const body = JSON.stringify({ id, event, data: { order_number: '2077', customer: { email: 'mariana@example.com' }, items: [{ product_id: 'prod' }] } })
+      const ts = String(Math.floor(NOW.getTime() / 1000))
+      const { createHmac } = await import('node:crypto')
+      const sig = createHmac('sha256', wenv.IMPULTIENDA_WEBHOOK_SECRET).update(`${ts}.${body}`).digest('hex')
+      return handleWebhook({ 'x-impultienda-signature': sig, 'x-impultienda-timestamp': ts }, body, wenv, kv, map, NOW)
+    }
+    expect((await send('order.approved', 'evt_a')).body.detalle).toBe('compra_registrada')
+    const rec = await kv.get<Purchase>('compras/2077')
+    expect(rec).toMatchObject({ estado: 'activa', mazos: ['parejas-soft'], productos: ['prod'] })
+    expect(rec!.dispositivos).toHaveLength(1)
+    await send('order.refunded', 'evt_b')
+    expect((await kv.get<Purchase>('compras/2077'))!.estado).toBe('reembolsada')
   })
 })

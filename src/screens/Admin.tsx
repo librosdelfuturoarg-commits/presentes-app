@@ -8,7 +8,8 @@ const ERRORS: Record<AdminCallError, string> = {
   no_autorizado: 'La clave de administración no es correcta.',
   demasiados_intentos: 'Demasiadas claves incorrectas. Esperen una hora y prueben de nuevo.',
   datos_invalidos: 'Revisen el número de pedido.',
-  no_encontrada: 'No hay ninguna compra registrada con ese número de pedido.',
+  no_encontrada: 'No hay ninguna compra registrada con ese número de pedido. Si en Impultienda figura como pagada, pueden registrarla a mano más abajo.',
+  ya_existe: 'Ese número de pedido ya tiene una compra registrada: no hace falta registrarla.',
   offline: 'Para usar la administración necesitan conexión a internet.',
   error: 'No pudimos conectarnos. Prueben de nuevo en un rato.',
 }
@@ -26,12 +27,15 @@ export function Admin() {
   const [msg, setMsg] = useState<string | null>(null)
   const [data, setData] = useState<AdminView | null>(null)
   const [confirm, setConfirm] = useState(false)
+  const [confirmReg, setConfirmReg] = useState(false)
 
   async function run(accion: AdminAction) {
     setConfirm(false)
+    setConfirmReg(false)
     setError(null)
     setMsg(null)
     if (!clave.trim() || !pedido.trim()) return setError('Completen la clave y el número de pedido.')
+    if (accion === 'registrar' && !email.trim()) return setError('Para registrar una compra, completen el email de la compra.')
     setBusy(true)
     const r = await adminCall(clave.trim(), accion, pedido.trim(), email.trim() || undefined)
     setBusy(false)
@@ -42,6 +46,7 @@ export function Admin() {
     if (accion === 'reintentos') return setMsg('Listo: el pedido ya puede volver a intentar la activación.')
     setData(r.data)
     if (accion === 'liberar') setMsg('Listo: se liberaron los dispositivos. La compra se puede activar de nuevo.')
+    if (accion === 'registrar') setMsg('Listo: la compra quedó registrada. Ya se puede activar con ese email y número de pedido.')
   }
 
   function back() {
@@ -121,6 +126,19 @@ export function Admin() {
           Borrar el freno de intentos de este pedido
         </button>
       </div>
+
+      <section className="box" style={{ marginTop: 18 }} aria-labelledby="reg-h">
+        <h2 id="reg-h" className="caps">
+          Registrar una compra a mano
+        </h2>
+        <p className="small">
+          Solo si Impultienda no avisó la compra (no aparece al tocar «Ver estado») y verificaron en Impultienda que está <strong>pagada</strong>.
+          Usa el número de pedido y el email de arriba.
+        </p>
+        <button className="btn outline" disabled={busy} onClick={() => setConfirmReg(true)}>
+          Registrar compra
+        </button>
+      </section>
       <div className="spacer-top" />
       <div className="actions single">
         <button className="btn primary" onClick={back}>
@@ -128,6 +146,21 @@ export function Admin() {
         </button>
       </div>
 
+      {confirmReg && (
+        <Sheet title="¿Registramos la compra?" onClose={() => setConfirmReg(false)}>
+          <p className="muted">
+            Pedido <strong>{pedido.trim() || '—'}</strong> con el email <strong>{email.trim() || '—'}</strong>, mazo Parejas. Confirmen en
+            Impultienda que la compra está pagada y que el email es el de la compra. Si después llega el aviso de Impultienda, se suma a este
+            registro; si hay un reembolso, se revoca igual.
+          </p>
+          <button className="btn primary" onClick={() => void run('registrar')}>
+            Sí, registrar
+          </button>
+          <button className="btn-text" onClick={() => setConfirmReg(false)}>
+            Cancelar
+          </button>
+        </Sheet>
+      )}
       {confirm && (
         <Sheet title="¿Liberamos los dispositivos?" onClose={() => setConfirm(false)}>
           <p className="muted">
