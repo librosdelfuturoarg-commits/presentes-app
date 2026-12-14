@@ -4,6 +4,9 @@
 - Límite de dispositivos por compra: de 2 a 4. El navegador interno de Instagram/Facebook y la app instalada en iPhone guardan aparte y contaban como dispositivos distintos.
 - Pantalla Activar: si se abre dentro de Instagram, Facebook, Messenger o TikTok, avisa que la abran en su navegador; en Android ofrece «Abrir en Chrome», en iPhone explica cómo abrir en Safari; siempre ofrece «Copiar el link» y deja activar igual.
 - Administración: muestra «X de 4» dispositivos.
+- Link de compra en la app: «Comprar el mazo completo» lleva al checkout de Impultienda (presentes.impultienda.ar/o/mazo-parejas) con `utm_source=app&utm_medium=muestra`; aparece en la selección (muestra gratis) y ahora también en Activar, adonde lleva «Quiero el mazo completo» al terminar la muestra.
+- Soporte: nuevo campo `supportUrl` del mazo, apuntado al formulario https://presentes.com.ar/contacto. Activar muestra «¿No pueden activar? Escríbannos desde el formulario de contacto».
+- Prueba E2E «sin conexión» más robusta en WebKit (espera a que el navegador informe el modo sin conexión).
 - Pruebas: detección de navegadores internos (3 unitarias), límite de 4 (servidor) y aviso en Activar (2 E2E).
 
 ## Rama diseno/pantallas — rediseño visual — 2026-12-13 (pendiente de aprobación)

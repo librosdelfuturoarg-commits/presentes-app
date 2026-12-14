@@ -43,6 +43,8 @@ export interface Deck {
   waitlistUrl: string | null
   buyUrl?: string | null
   supportEmail?: string | null
+  /** Página de contacto de soporte (se usa si no hay supportEmail). */
+  supportUrl?: string | null
 }
 
 export interface DeckContent {

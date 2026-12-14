@@ -14,8 +14,9 @@
       "questions": "parejas/questions.json",
       "closing": "parejas/closing.json",
       "waitlistUrl": null,
-      "buyUrl": null,
-      "supportEmail": null
+      "buyUrl": "https://presentes.impultienda.ar/o/mazo-parejas?utm_source=app&utm_medium=muestra&utm_campaign=parejas",
+      "supportEmail": null,
+      "supportUrl": "https://presentes.com.ar/contacto"
     },
     { "id": "familia", "name": "Niños", "subtitle": "", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null },
     { "id": "mama-papa", "name": "Mamá y Papá", "subtitle": "", "status": "proximamente", "playerCount": 2, "levels": [], "modes": [], "language": "es-AR", "waitlistUrl": null },
