@@ -1,5 +1,8 @@
 # Changelog
 
+## Rama diseno/transicion — 2026-12-14 (pendiente de aprobación)
+- Transición: «Ahora le toca a» pasa a «Le toca preguntar a» (la carta sigue con «Le toca a»).
+
 ## Rama diseno/icono — 2026-12-14 (pendiente de aprobación)
 - Ícono nuevo de la marca: «p» negra con un punto amarillo a cada lado, sobre crema (opción B, elegida por Alexis). Reemplaza la «P» amarilla en el favicon, el ícono de la app instalada (192, 512 y maskable) y el ícono de iPhone. La animación de apertura sigue con la «P» amarilla. La web (presentes.com.ar) usa el mismo ícono.
 

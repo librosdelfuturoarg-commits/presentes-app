@@ -94,7 +94,7 @@ function Transition({ session }: { session: SessionState }) {
       </div>
       <div className="who">
         <h1 style={{ fontWeight: 400, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
-          <span className="label">Ahora le toca a</span>
+          <span className="label">Le toca preguntar a</span>
           <span className="name-wrap">
             <span className="name" style={{ fontSize: `clamp(32px, ${(nameSize(name) / 3.9).toFixed(1)}vw, ${nameSize(name)}px)` }}>
               {name}
