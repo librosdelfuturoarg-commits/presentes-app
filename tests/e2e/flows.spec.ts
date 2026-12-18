@@ -20,7 +20,7 @@ async function playOne(page: Page) {
 
 test('encuentro completo: transición, bloqueo, favorita, cierre', async ({ page }) => {
   await startGame(page, 'Aleatorio')
-  await expect(page.getByText('Ahora le toca a')).toBeVisible()
+  await expect(page.getByText('Le toca preguntar a')).toBeVisible()
   await playOne(page)
   await page.getByRole('button', { name: /Continuar/ }).click()
   await page.getByRole('button', { name: 'Guardar en favoritas' }).click()
